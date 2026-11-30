@@ -18,7 +18,7 @@ if ($layout_type === 'carousel') {
         'navigation'             => $feed_settings['carousel_settings']['navigation'],
     );
 }
-$wpsr_data_attrs[] = $layout_type === 'carousel' && defined('WPSOCIALREVIEWS_PRO') ? 'data-slider_settings=' . json_encode($wpsr_slider_data) . '' : '';
+$wpsr_data_attrs[] = $layout_type === 'carousel' && defined('WPSOCIALREVIEWS_PRO') ? 'data-slider_settings="' . esc_attr(wp_json_encode($wpsr_slider_data, JSON_HEX_AMP)) . '"' : '';
 
 // wrapper classes
 $wpsr_classes   = array('wpsr-ig-feed-wrapper', 'wpsr-feed-wrap', 'wpsr_content');
@@ -35,8 +35,7 @@ $wpsr_header_settings = $feed_settings['header_settings'];
 
 $wpsr_ig_header_layout_class = InstagramHelper::getHeaderLayoutClass($feed_settings);
 
-echo '<div id="wpsr-ig-feed-' . esc_attr($templateId) . '" class="' . esc_attr(implode(' ', $wpsr_classes)) . '" ' . esc_attr(implode(' ',
-        $wpsr_data_attrs)) . '  data-column="' . esc_attr($wpsr_desktop_column_number) . '"' . ($wpsr_slider_pre_init_style ? ' style="' . esc_attr($wpsr_slider_pre_init_style) . '"' : '') . '>';
+echo '<div id="wpsr-ig-feed-' . esc_attr($templateId) . '" class="' . esc_attr(implode(' ', $wpsr_classes)) . '" ' . implode(' ', $wpsr_data_attrs) . '  data-column="' . esc_attr($wpsr_desktop_column_number) . '"' . ($wpsr_slider_pre_init_style ? ' style="' . esc_attr($wpsr_slider_pre_init_style) . '"' : '') . '>';
 echo '<div class="wpsr-container wpsr-insta-feed-' . esc_attr($templateId) . '">';
 ?>
 

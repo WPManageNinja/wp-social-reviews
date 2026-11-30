@@ -148,6 +148,10 @@
       background: transparent;
       z-index: 9999;
       left: -50px;
+      &:focus-visible{
+        outline: 2px solid #72aee6;
+        outline-offset: 2px;
+      }
       &.wpsr-link-disable{
         display: none;
       }
@@ -200,6 +204,15 @@
       right: -40px;
       cursor: pointer;
       transition: all .3s ease;
+      // It is a <button>, so drop the browser's own look.
+      padding: 0;
+      border: none;
+      background: transparent;
+      appearance: none;
+      &:focus-visible{
+        outline: 2px solid #72aee6;
+        outline-offset: 2px;
+      }
       @media screen and (max-width: 767px) {
         top: -35px;
         right: 20px;

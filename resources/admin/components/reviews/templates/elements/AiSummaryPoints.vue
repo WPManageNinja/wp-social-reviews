@@ -5,7 +5,7 @@
                 <span v-if="isValidPoint(point)" class="wpsr-summary-point">
                     <span class="wpsr-list-style-check"></span>
                     <span class="wpsr-text">
-                        <p v-html="point"></p>
+                        <p>{{ point }}</p>
                     </span>
                 </span>
             </li>

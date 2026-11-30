@@ -538,7 +538,7 @@ class FacebookFeed extends BaseFeed
         }
 
         $encodedMeta = json_encode($settings, JSON_UNESCAPED_UNICODE);
-        update_post_meta($postId, '_wpsr_template_config', $encodedMeta);
+        update_post_meta($postId, '_wpsr_template_config', wp_slash($encodedMeta));
 
         $this->cacheHandler->clearPageCaches($this->platform);
         wp_send_json_success([
@@ -869,7 +869,12 @@ class FacebookFeed extends BaseFeed
                     $fetchedPages = 1;
                     $nextUrl = Arr::get($page_feeds, 'paging.next');
                     while ($nextUrl && $fetchedPages < $pages) {
-                        $page_feeds = $this->getNextPageUrlResponse($nextUrl, $page_feeds);
+                        $nextPageFeeds = $this->getNextPageUrlResponse($nextUrl, $page_feeds);
+                        // A failed page returns only an error; keep the pages already fetched.
+                        if (isset($nextPageFeeds['error_message'])) {
+                            break;
+                        }
+                        $page_feeds = $nextPageFeeds;
                         $fetchedPages++;
                         $nextUrl = Arr::get($page_feeds, 'paging.next');
                     }
@@ -1038,7 +1043,8 @@ class FacebookFeed extends BaseFeed
         $newData = Arr::get($result, 'data', []);
         $oldData = Arr::get($pageData, 'data', []);
 
-        $result['data'] = array_merge($newData, $oldData);
+        // Graph pages run newest first, so later pages go after the ones already fetched.
+        $result['data'] = array_merge($oldData, $newData);
 
         return $result;
     }

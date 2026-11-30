@@ -73,7 +73,7 @@ class YoutubeWidget extends Widget_Base {
                 'label' => __('Select a Template', 'wp-social-reviews'),
                 'type' => Controls_Manager::SELECT,
                 'label_block' => true,
-                'options' => Helper::getTemplates($platforms),
+                'options' => Helper::getEditorTemplates($platforms),
                 'default' => '0',
             ]
         );

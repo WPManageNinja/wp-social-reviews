@@ -1,3 +1,5 @@
+import {escapeHtmlAttr} from './helper';
+
 let $ = jQuery;
 let reviewId = null;
 let currentImageIndex = 0;
@@ -119,7 +121,7 @@ export default {
                     
                     <div class="wpsr-feed-popup-media wpsr-review-popup-media">
                         <div class="wpsr-review-popup-photo-media">
-                            <img class="wpsr-review-popup-current-image" src="${currentImage ? currentImage.src : ''}" alt="${currentImage ? currentImage.alt : 'Review Image'}"/>
+                            <img class="wpsr-review-popup-current-image" src="${currentImage ? escapeHtmlAttr(currentImage.src) : ''}" alt="${currentImage ? escapeHtmlAttr(currentImage.alt) : 'Review Image'}"/>
                             ${imageCounter}
                         </div>
                     </div>

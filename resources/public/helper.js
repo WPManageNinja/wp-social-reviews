@@ -14,6 +14,22 @@ export function escapeHtmlAttr(text) {
         .replace(/>/g, '&gt;');
 }
 
+// Like esc_url(): keeps only http(s) and relative URLs.
+export function wpsrEscapeUrl(url) {
+    if (!url) return '';
+    try {
+        const wpsrProtocol = new URL(String(url), window.location.href).protocol;
+        return ['http:', 'https:'].includes(wpsrProtocol) ? escapeHtmlAttr(url) : '';
+    } catch (error) {
+        return '';
+    }
+}
+
+// Stored feed HTML as plain text for alt attributes; escape the result. DOMParser output is inert.
+export function wpsrHtmlToText(html) {
+    return html ? new DOMParser().parseFromString(String(html), 'text/html').body.textContent : '';
+}
+
 /**
  * Escape text so any HTML in it shows as plain text.
  *
@@ -161,12 +177,16 @@ export function nl2br(str, is_xhtml) {
 export function generateURLsFromHashTag(str, url){
     if (!str) return '';
 
-    return str.replace(/#[^\s!@#$%^&*()=+.\/,\[{\]};:'"?><]+/g, function( hash ) {
-        let hashTag = hash.replace("#","");
-        let escapedUrl = escapeHtmlAttr(url + hashTag);
-        let escapedHash = escapeHtml(hash);
-        return '<a href="' + escapedUrl + '" target="_blank">' + escapedHash + '</a>';
-    });
+    // Only rewrite text: skip tags and existing links, so a URL's #fragment or &#39; stays intact.
+    // split() with a capture group puts the skipped parts at odd indexes.
+    return str.split(/(<a\b[^>]*>[\s\S]*?<\/a>|<[^>]*>)/i).map(function (part, index) {
+        return index % 2 ? part : part.replace(/#[^\s!@#$%^&*()=+.\/,\[{\]};:'"?><]+/g, function( hash ) {
+            let hashTag = hash.replace("#","");
+            let escapedUrl = escapeHtmlAttr(url + hashTag);
+            let escapedHash = escapeHtml(hash);
+            return '<a href="' + escapedUrl + '" target="_blank">' + escapedHash + '</a>';
+        });
+    }).join('');
 }
 
 /**
@@ -180,10 +200,22 @@ export function generateURLsFromText(str) {
     if (!str) return '';
 
     // Skip URLs already inside an attribute such as img src.
-    return str.replace(/(?<!src\s*=\s*["'][^"']*)[A-Za-z]+:\/\/[A-Za-z0-9-_]+\.[A-Za-z0-9-_:%&~\?\/.=]+(?![^<>]*>)/g, function (url) {
-        let escapedUrl = escapeHtmlAttr(url);
-        let escapedText = escapeHtml(url);
-        return '<a href="' + escapedUrl + '" target="_blank">' + escapedText + '</a>';
+    // str is serialized HTML, so a URL's & arrives as &amp;; match it whole and decode it once.
+    // \p{L}\p{M}\p{N} keep non-Latin paths and query values; # and ' are safe since the hashtag pass skips links.
+    return str.replace(/(?<!src\s*=\s*["'][^"']*)[A-Za-z]+:\/\/[\p{L}\p{M}\p{N}\-_]+\.(?:&amp;|[\p{L}\p{M}\p{N}\-_:%~?\/.=+@!$*,;()\[\]#'|])+(?![^<>]*>)/gu, function (match) {
+        let wpsrTail = '';
+        let wpsrEnd;
+        const wpsrOpeners = { ')': '(', ']': '[' };
+        // Prose punctuation after a URL stays text; a ) or ] that closes one inside the URL stays in it.
+        while ((wpsrEnd = match.match(/(?:&amp;|[.,;:!?)\]'])$/))) {
+            const wpsrLast = wpsrEnd[0];
+            if (wpsrOpeners[wpsrLast] && match.split(wpsrOpeners[wpsrLast]).length >= match.split(wpsrLast).length) break;
+            wpsrTail = wpsrLast + wpsrTail;
+            match = match.slice(0, -wpsrLast.length);
+        }
+        let url = match.replace(/&amp;/g, '&');
+        let escapedUrl = wpsrEscapeUrl(url);
+        return (escapedUrl ? '<a href="' + escapedUrl + '" target="_blank">' + escapeHtml(url) + '</a>' : match) + wpsrTail;
     });
 }
 
@@ -588,6 +620,52 @@ export function shortNumberFormat(number) {
     return parseFloat(scaled.toFixed(1)) + suffix;
 }
 
+function wpsrReducedMotionQuery() {
+    return typeof window.matchMedia === 'function' ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+}
+
+export function wpsrStopAutoplay(swiper) {
+    swiper.autoplay.stop();
+    // Swiper would otherwise resume a paused slider when the tab becomes visible again.
+    swiper.autoplay.paused = false;
+}
+
+export function wpsrStartAutoplay(swiper) {
+    if (swiper.params.autoplay.enabled) {
+        swiper.autoplay.start();
+    }
+}
+
+/**
+ * Keep a slider's autoplay in step with the visitor's motion preference while the page is open.
+ *
+ * @param {Object} swiper
+ */
+export function wpsrFollowReducedMotion(swiper) {
+    const query = wpsrReducedMotionQuery();
+    if (!query) {
+        return;
+    }
+
+    const update = () => {
+        swiper.params.autoplay.enabled = !query.matches;
+        if (query.matches) {
+            wpsrStopAutoplay(swiper);
+        } else if (!swiper.el.matches(':hover, :focus-within')) {
+            wpsrStartAutoplay(swiper);
+        }
+    };
+
+    // Safari before 14 only has addListener.
+    if (query.addEventListener) {
+        query.addEventListener('change', update);
+        swiper.on('destroy', () => query.removeEventListener('change', update));
+    } else if (query.addListener) {
+        query.addListener(update);
+        swiper.on('destroy', () => query.removeListener(update));
+    }
+}
+
 export function carouselOptions(sliderSettings, id, index, $this){
     $this.parent().find(".swiper-button-prev").addClass("wpsr-swiper-btn-prev-" + index);
     $this.parent().find(".swiper-button-next").addClass("wpsr-swiper-btn-next-" + index);
@@ -622,10 +700,13 @@ export function carouselOptions(sliderSettings, id, index, $this){
         }
     };
     if(sliderSettings.autoplay && sliderSettings.autoplay === 'true'){
+        const motionQuery = wpsrReducedMotionQuery();
+        // Hover is handled next to focus: Swiper's own mouseleave restarts a stopped slider.
         options['autoplay'] = {
+            enabled: !(motionQuery && motionQuery.matches),
             delay: parseInt(sliderSettings.autoplay_speed),
             disableOnInteraction: false,
-            pauseOnMouseEnter: true
+            pauseOnMouseEnter: false
         }
     }
     if(sliderSettings.navigation && (sliderSettings.navigation === 'dot' || sliderSettings.navigation === 'both')){
@@ -671,6 +752,83 @@ export function openPopupWindow(sharer_url) {
 export function checkBFScrollbar(){
     if (jQuery('html').hasClass('lenis')) {
         jQuery('.wpsr-feed-popup-open').attr('data-lenis-prevent', '');
+    }
+}
+
+// A slider, or a video that is still loading, keeps its removed popup in memory unless it is stopped first.
+export function wpsrReleasePopupMedia($overlay) {
+    $overlay.find('.wpsr-feed-popup-carousel-wrapper').each(function () {
+        if (this.swiper) {
+            this.swiper.destroy(true, true);
+        }
+    });
+
+    $overlay.find('video').each(function () {
+        this.pause();
+        this.querySelectorAll('source').forEach(source => source.remove());
+        this.removeAttribute('src');
+        this.load();
+    });
+}
+
+// The dialog itself stays between posts, so it keeps its role and the keyboard stays inside it.
+export function wpsrShowPopup($parent, html) {
+    const $overlay = $parent.find('.wpsr-feed-popup-overlay');
+    if (!$overlay.length) {
+        $parent.append(html);
+        return;
+    }
+
+    wpsrReleasePopupMedia($overlay);
+    $overlay.empty().append(jQuery(html).children()).scrollTop(0);
+}
+
+export function wpsrDisablePopupEdges($parent, prevSelector, nextSelector, index, total) {
+    if (index === 0) {
+        $parent.find(prevSelector).addClass('wpsr-link-disable').attr('aria-disabled', 'true');
+    }
+    if (index === total - 1) {
+        $parent.find(nextSelector).addClass('wpsr-link-disable').attr('aria-disabled', 'true');
+    }
+}
+
+// A disabled button is hidden, so focus goes to the first one that still works.
+export function wpsrFocusPopupButton($parent, selectors) {
+    const $overlay = $parent.find('.wpsr-feed-popup-overlay');
+    const button = selectors.concat('.wpsrm_close').map(selector => $overlay.find(selector)[0])
+        .find(element => element && !element.classList.contains('wpsr-link-disable'));
+    if (button) {
+        button.focus();
+    }
+}
+
+const wpsrFocusable = 'a[href], button, video[controls], [tabindex]:not([tabindex="-1"])';
+
+/**
+ * Where focus may return when a popup closes. The opener can be a plain wrapper around the
+ * link that was used, so that link comes first.
+ *
+ * @param {Element} opener
+ * @returns {Element[]}
+ */
+export function wpsrPopupReturnTargets(opener) {
+    const active = document.activeElement;
+    const used = opener.contains(active) ? [active] : [];
+
+    return used.concat(opener, Array.from(opener.querySelectorAll(wpsrFocusable)));
+}
+
+export function wpsrReturnPopupFocus(targets) {
+    const focused = targets.find(target => {
+        target.focus({preventScroll: true});
+        return document.activeElement === target;
+    });
+
+    // A post without any control still gets focus, so the keyboard continues from there.
+    const opener = targets.find(target => document.body.contains(target));
+    if (!focused && opener) {
+        opener.setAttribute('tabindex', '-1');
+        opener.focus({preventScroll: true});
     }
 }
 

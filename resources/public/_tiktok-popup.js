@@ -1,4 +1,4 @@
-import {checkBFScrollbar, formatText} from './helper';
+import {checkBFScrollbar, escapeHtml, escapeHtmlAttr, formatText, wpsrDisablePopupEdges, wpsrEscapeUrl, wpsrFocusPopupButton, wpsrShowPopup} from './helper';
 
 let $ = jQuery;
 let templateId = null;
@@ -37,15 +37,16 @@ export default {
             className = 'wpsr-feed-popup-box-no-sidebar';
         }
         let image_format = getWpsrImageFormat();
+        let wpsrPostUrl = escapeHtmlAttr('https://www.tiktok.com/@' + currentFeed.user.id + '/video/' + currentFeed.id);
         currentFeed.media_url =  uploadUrl +'/tiktok' +'/' +  currentFeed.user.name + '/' + currentFeed.id + '_' + imageSize + '.'+ image_format;
         this.renderAvatar();
 
         return `<div class="wpsr-feed-popup-overlay wpsr-tiktok-feed-popup wpsrm-overlay wpsr_content wpsr-feed-popup-open">
                     <div class="wpsr-feed-popup-box-wraper">
-                        <div class="wpsr-prev-btn wpsr-tiktok-feed-prev-btn"><span class="icon-angle-left"></span></div>
-                        <div class="wpsr-next-btn wpsr-tiktok-feed-next-btn"><span class="icon-angle-right"></span></div>
+                        <button type="button" class="wpsr-prev-btn wpsr-tiktok-feed-prev-btn" aria-label="Previous post"><span class="icon-angle-left"></span></button>
+                        <button type="button" class="wpsr-next-btn wpsr-tiktok-feed-next-btn" aria-label="Next post"><span class="icon-angle-right"></span></button>
                         
-                        <div class="wpsr-feed-popup-close-btn wpsrm_close"></div>
+                        <button type="button" class="wpsr-feed-popup-close-btn wpsrm_close" aria-label="Close"></button>
                         
                       <div class="wpsr-feed-popup-box-wraper-inner wpsrm_inner ${className} wpsr-feed-${feedType}">
                                               
@@ -53,14 +54,14 @@ export default {
                             `<div class="wpsr-feed-popup-media">
                                 <div>
                                 ${optimizedImages ? 
-                                `<a href="${'https://www.tiktok.com/@' + currentFeed.user.id + '/video/' + currentFeed.id}" target="_blank">
-                                    <img src="${currentFeed.media_url}" alt="Video">
+                                `<a href="${wpsrPostUrl}" target="_blank">
+                                    <img src="${escapeHtmlAttr(currentFeed.media_url)}" alt="Video">
                                     <div class="wpsr-tiktok-feed-video-play">
                                         <div class="wpsr-tiktok-feed-video-play-icon"></div>
                                     </div>
                                  </a>` : 
                                 `
-                                    <iframe id="wpsr-feed-popup-video-iframe" src="https://www.tiktok.com/embed/v2/${currentFeed.id}" allowtransparency="true" allowfullscreen="true" allow="${this.getAllowValue()}" >
+                                    <iframe id="wpsr-feed-popup-video-iframe" src="https://www.tiktok.com/embed/v2/${escapeHtmlAttr(currentFeed.id)}" allowtransparency="true" allowfullscreen="true" allow="${this.getAllowValue()}" >
                                     </iframe>
                                 `
                                 }
@@ -95,7 +96,7 @@ export default {
                           
                                    ${currentPopupSettings.display_cta_btn === 'true' ?
                                         `<div class="wpsr-feed-popup-view-post-cta">
-                                        <a href="${'https://www.tiktok.com/@' + currentFeed.user.id + '/video/' + currentFeed.id}" target="_self">
+                                        <a href="${wpsrPostUrl}" target="_self">
                                           <span class="wpsr-icon-tiktok-black"></span>
                                           <span> ${window.wpsr_ajax_params.view_on_tiktok} </span>
                                         </a>
@@ -119,8 +120,8 @@ export default {
         let user_name = currentFeed.user ? currentFeed.user.name : '';
 
         return currentPopupSettings.display_profile_photo === 'true' ?
-            `<a class="wpsr-feed-popup-user-photo" href="${picture}" target="_blank" title="${user_name}">
-              <img src="${picture}" alt=${user_name} />
+            `<a class="wpsr-feed-popup-user-photo" href="${wpsrEscapeUrl(picture)}" target="_blank" title="${escapeHtmlAttr(user_name)}">
+              <img src="${escapeHtmlAttr(picture)}" alt="${escapeHtmlAttr(user_name)}" />
             </a>` : '';
     },
 
@@ -131,14 +132,14 @@ export default {
 
         return currentPopupSettings.display_username === 'true' ?
             `<div class="wpsr-feed-popup-user-name" dir="auto">
-                <a href="${user_url}" target="_blank" title="${user_name}">${user_name}</a>
+                <a href="${wpsrEscapeUrl(user_url)}" target="_blank" title="${escapeHtmlAttr(user_name)}">${escapeHtml(user_name)}</a>
               </div>` : '';
     },
 
     renderDate(){
         return (currentPopupSettings.display_date === 'true' && currentFeed.created_at ) ?
             `<div class="wpsr-feed-popup-date">
-               <time datetime="${currentFeed.time_ago}" title="${currentFeed.time_ago}">${currentFeed.time_ago}</time>
+               <time datetime="${escapeHtmlAttr(currentFeed.time_ago)}" title="${escapeHtmlAttr(currentFeed.time_ago)}">${escapeHtml(currentFeed.time_ago)}</time>
             </div>` : '';
     },
 
@@ -167,7 +168,7 @@ export default {
         if( currentPopupSettings ) {
 
             let data = this.renderPopupHtml(currentFeed, additionalSettings, currentPopupSettings);
-            parent.append(data);
+            wpsrShowPopup(parent, data);
             let commentBoxHeight = parent.find('.wpsr-feed-popup-comments-wrapper-inner').innerHeight();
             if (commentBoxHeight && commentBoxHeight > 450) {
                 parent.find('.wpsr-feed-popup-comments-wrapper').toggleClass('wpsr-feed-popup-scrollbar');
@@ -182,9 +183,32 @@ export default {
 
     renderPagination(e, parent, templateId, feedId){
         e.preventDefault();
-        parent.find('.wpsr-feed-popup-overlay').remove();
 
         this.appendFeed(parent, templateId, feedId);
+        this.hideLoaderOnLoad(parent);
+    },
+
+    movePost(e, parent, step) {
+        let target = feedId + step;
+        if (target < 0 || target >= totalFeed) {
+            e.preventDefault();
+            return;
+        }
+
+        feedId = target;
+        this.renderPagination(e, parent, templateId, feedId);
+        this.disableEdgeButtons(parent);
+        wpsrFocusPopupButton(parent, step > 0 ? ['.wpsr-tiktok-feed-next-btn', '.wpsr-tiktok-feed-prev-btn'] : ['.wpsr-tiktok-feed-prev-btn', '.wpsr-tiktok-feed-next-btn']);
+    },
+
+    disableEdgeButtons(parent) {
+        wpsrDisablePopupEdges(parent, '.wpsr-tiktok-feed-prev-btn', '.wpsr-tiktok-feed-next-btn', feedId, totalFeed);
+    },
+
+    hideLoaderOnLoad(parent) {
+        parent.find('.wpsr-feed-popup-overlay').find('iframe, img').on('load', function () {
+            jQuery('.wpsr-feed-popup-loader').removeClass('wpsr-popup-loading');
+        });
     },
 
     checkTiktokFeedType(e, identifier) {
@@ -208,42 +232,23 @@ export default {
         if( playMode === 'popup') {
             this.appendFeed($('body'), templateId, feedId);
 
-            if( feedId === 0 ) {
-                parent.find('.wpsr-tiktok-feed-prev-btn').addClass('wpsr-link-disable');
-            }
-
-            if( feedId === ( totalFeed - 1) ) {
-                parent.find('.wpsr-tiktok-feed-next-btn').addClass('wpsr-link-disable');
-            }
+            this.disableEdgeButtons(parent);
 
             let $that = this;
-            $('body').off('click').on( 'click', '.wpsr-tiktok-feed-next-btn', function(e){
-                feedId++
-                $that.renderPagination(e, parent, templateId, feedId);
-                jQuery('iframe, img').on('load', function (){
-                    jQuery('.wpsr-feed-popup-loader').removeClass('wpsr-popup-loading');
-                });
-                if( feedId === ( totalFeed - 1) ) {
-                    parent.find('.wpsr-tiktok-feed-next-btn').addClass('wpsr-link-disable');
-                }
+            $('body').off('click.wpsrTiktokPopup').on( 'click.wpsrTiktokPopup', '.wpsr-tiktok-feed-next-btn', function(e){
+                $that.movePost(e, parent, 1);
             });
 
-            $('body').on( 'click', '.wpsr-tiktok-feed-prev-btn', function(e){
-                feedId--;
-                $that.renderPagination(e, parent, templateId, feedId);
-                jQuery('iframe, img').on('load', function (){
-                    jQuery('.wpsr-feed-popup-loader').removeClass('wpsr-popup-loading');
-                });
-                if( feedId === 0 ){
-                    parent.find('.wpsr-tiktok-feed-prev-btn').addClass('wpsr-link-disable');
-                }
+            $('body').on( 'click.wpsrTiktokPopup', '.wpsr-tiktok-feed-prev-btn', function(e){
+                $that.movePost(e, parent, -1);
             });
 
-            jQuery('iframe, img').on('load', function (){
-                jQuery('.wpsr-feed-popup-loader').removeClass('wpsr-popup-loading');
-            });
+            this.hideLoaderOnLoad(parent);
             // jQuery('.wpsr-feed-popup-overlay').toggleClass('wpsr-feed-popup-open');
-            jQuery('.wpsr-feed-link').removeAttr("href");
+            // The link opens the popup here, and must keep its href to stay focusable.
+            if ($(e.target).closest('.wpsr-feed-link').length) {
+                e.preventDefault();
+            }
 
         }
     },

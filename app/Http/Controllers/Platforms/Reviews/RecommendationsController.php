@@ -7,6 +7,7 @@ use WPSocialReviews\App\Http\Controllers\Controller;
 use WPSocialReviews\App\Models\Review;
 use WPSocialReviews\App\Models\ReviewCategory;
 use WPSocialReviews\App\Models\ReviewCategoryRelationship;
+use WPSocialReviews\App\Services\Platforms\PlatformManager;
 use WPSocialReviews\Framework\Http\Request\Request;
 use WPSocialReviews\App\Http\Requests\ReviewRequest;
 use WPSocialReviews\Framework\Support\Arr;
@@ -40,6 +41,9 @@ class RecommendationsController extends Controller
         'reviewer_url' => 'author URL',
         'reviewer_img' => 'author image URL',
     ];
+
+    // Hand-written platforms that wpsr_available_valid_platforms doesn't reliably list.
+    private const CREATABLE_REVIEW_PLATFORMS = ['custom', 'native_form', 'fluent_forms'];
 
     /**
      * Memo for getNativeFormCustomSourceIds(). A property, not a function static, so it
@@ -238,6 +242,12 @@ class RecommendationsController extends Controller
             return $this->sendError([
                 'message' => __('A review cannot be created as a testimonial', 'wp-social-reviews')
             ], 422);
+        } elseif (!in_array(Arr::get($review, 'platform_name', 'custom'), $this->creatableReviewPlatforms(), true)) {
+            return $this->sendError([
+                'review.platform_name' => [
+                    'in' => __('Reviews can only be added to a custom source.', 'wp-social-reviews')
+                ]
+            ], 422);
         }
 
 		$review['recommendation_type'] = 'positive';
@@ -266,6 +276,27 @@ class RecommendationsController extends Controller
 			'review'  => $createdReview
 		];
 	}
+
+    /**
+     * MySQL compares option and platform names ignoring case, accents, width and some invisible
+     * characters, so "GOOGLE" or "ｇｏｏｇｌｅ" would still write Google's summary. Only an exact,
+     * slug-shaped name is accepted: it can equal a protected name only by being that name.
+     *
+     * @return string[]
+     */
+    private function creatableReviewPlatforms()
+    {
+        // Pro saves each custom source's post slug as a key here.
+        $customSources = array_filter(
+            array_map('strval', array_keys((array) get_option('wpsr_available_valid_platforms', []))),
+            static function ($name) {
+                return (bool) preg_match('/^(?:[a-z0-9_-]|%[0-9a-f]{2})+$/', $name);
+            }
+        );
+        $protected = array_map('strtolower', array_merge((new PlatformManager())->reviewsPlatforms(), ['testimonial']));
+
+        return array_values(array_diff(array_merge(self::CREATABLE_REVIEW_PLATFORMS, $customSources), $protected));
+    }
 
     public function duplicate(Request $request)
     {

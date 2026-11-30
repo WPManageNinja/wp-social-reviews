@@ -37,6 +37,7 @@ export const tableMixin = {
                 let platforms = platformNames.split(',');
                 return platforms;
             }
+            return [];
         },
         handleSizeChange(val) {
             this.per_page = val;

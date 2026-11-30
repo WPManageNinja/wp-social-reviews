@@ -33,7 +33,7 @@
       </div>
       <div class="wpsr-tiktok-feed-error-instruction">
         <p>{{data.description}}</p>
-        <el-button class="wpsr_primary_btn wpsr-mt-20" :loading="loading" @click.prevent="activatePlugin">{{addonStatus}}</el-button>
+        <el-button class="wpsr_primary_btn wpsr-mt-20" :loading="installing" @click.prevent="activatePlugin">{{addonStatus}}</el-button>
       </div>
     </div>
   </div>
@@ -41,13 +41,15 @@
 <script>
   export default {
   name: "AddOns",
-  props: ['data', 'addonStatus', 'loading', 'getVerificationConfigs', 'checkAddonStatus'],
+  props: ['data', 'addonStatus', 'getVerificationConfigs', 'checkAddonStatus'],
   data(){
-    return{}
+    return {
+      installing: false
+    }
   } ,
   methods: {
     activatePlugin() {
-      this.isLoading = true;
+      this.installing = true;
       this.$post('platforms/addons', {
         platform: this.data.platform,
       })
@@ -58,12 +60,11 @@
               this.$emit('findEnabledPlatforms');
               this.getVerificationConfigs();
               this.checkAddonStatus();
-              this.loading = false;
             }
           }).catch(error => {
         this.handleError(error);
       }).always(() => {
-
+        this.installing = false;
       });
     },
   },

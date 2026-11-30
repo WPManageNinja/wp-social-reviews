@@ -312,7 +312,6 @@ class AdminMenuHandler
                 'is_custom_feed_for_tiktok_installed' => Helper::isCustomFeedForTiktokInstalled(),
                 'ajaxurl'                 => admin_url('admin-ajax.php'),
                 'custom_image_upload_url' => admin_url('admin-ajax.php?action=wpsr_upload_image'),
-                'twitter_authorize_url'   => 'https://wpsocialninja.com/api/twitter/process.php?return_url=' . admin_url('admin.php?page=wpsocialninja.php'),
                 'auth_service_url'        => apply_filters('wpsocialreviews/auth_service_url', WPSN_AUTH_BASE_URL),
                 'admin_page_url'          => admin_url('admin.php?page=wpsocialninja.php'),
                 'admin_url'               => admin_url('admin.php'),

@@ -112,14 +112,6 @@ export default {
         const queryString = window.location.search;
         const urlParams = new URLSearchParams(queryString);
         configuration = urlParams.get('configuration');
-        
-        // Add these lines to extract access_token from URL params
-        let platform = urlParams.get('platform');
-        let oauth_token = urlParams.get('access_token');
-        
-        if (oauth_token && platform === 'tiktok') {
-            this.verificationData = oauth_token;
-        }
 
         if (!configuration) {
             const hash = window.location.hash;
@@ -127,15 +119,6 @@ export default {
             if (hashQuery) {
                 const hashParams = new URLSearchParams(hashQuery);
                 configuration = hashParams.get('configuration');
-                
-                // Also check hash params for access_token
-                if (!oauth_token) {
-                    oauth_token = hashParams.get('access_token');
-                    platform = hashParams.get('platform');
-                    if (oauth_token && platform === 'tiktok') {
-                        this.verificationData = oauth_token;
-                    }
-                }
             }
         }
         

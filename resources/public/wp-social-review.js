@@ -1,16 +1,10 @@
-import { appendReadMoreButton, carouselOptions, openPopupWindow, animateTextTypingEffect, processAISummaryList, wpsrInitInjectedPlayers, wpsrInitMasonry, wpsrWatchMasonryHeights } from './helper.js';
+import { appendReadMoreButton, carouselOptions, openPopupWindow, animateTextTypingEffect, processAISummaryList, wpsrFollowReducedMotion, wpsrInitInjectedPlayers, wpsrInitMasonry, wpsrStartAutoplay, wpsrStopAutoplay, wpsrWatchMasonryHeights } from './helper.js';
 import TwitterCard from './twitter-card.js';
 
 jQuery(document).ready(function ($) {
     const FeedPaginator = {
         init() {
             let that = this;
-
-            // Sliders are laid out before JS runs, so covering them would only flash the posts away.
-            $('.wpsr-loader').not('.wpsr-facebook-feed-slider-activate .wpsr-loader, .wpsr-tiktok-feed-slider-activate .wpsr-loader').addClass('wpsr-loading');
-            setTimeout(function(){
-                jQuery('.wpsr-loader').removeClass('wpsr-loading');
-            }, 500);
 
             $('.wpsr_more').on('click keypress', function (e) {
                 e.preventDefault();
@@ -360,17 +354,14 @@ jQuery(document).ready(function ($) {
                         FeedPaginator.applySlideTabindex($this);
 
 
-                        container.on('focusin', function () {
-                            swiper.autoplay.stop();
+                        wpsrFollowReducedMotion(swiper);
+
+                        container.on('focusin mouseenter', function () {
+                            wpsrStopAutoplay(swiper);
                         });
 
                         container.on('focusout mouseleave', function () {
-                            swiper.autoplay.start();
-                        });
-
-                        // Delegated from the container, which the toolbar never replaces, unlike the slides.
-                        container.on('focusin', '.swiper-slide *', function (e) {
-                            swiper.autoplay.stop();
+                            wpsrStartAutoplay(swiper);
                         });
 
                         container.on('keydown', '.swiper-slide', function (e) {

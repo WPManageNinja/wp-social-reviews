@@ -47,7 +47,7 @@ class GlobalSettings
                 ),
                 'advance_settings' => array(
                     'has_gdpr'             => Arr::get($settings,'global_settings.advance_settings.has_gdpr', 'false'),
-                    'optimize_image_format' => Arr::get($settings,'global_settings.advance_settings.optimize_image_format', 'jpg'),
+                    'optimize_image_format' => Arr::get($settings,'global_settings.advance_settings.optimize_image_format', Helper::getDefaultImageFormat()),
                     'review_optimized_images'     => Arr::get($settings,'global_settings.advance_settings.review_optimized_images', 'false'),
                     'preserve_plugin_data' => Arr::get($settings,'global_settings.advance_settings.preserve_plugin_data', 'true'),
                     'email_report' => array(

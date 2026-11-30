@@ -377,9 +377,6 @@ export default {
         
         let platform = urlParams.get('platform');
         let credentials_type = urlParams.get('credentialsType');
-        let oauth_token = platform === 'google' ? urlParams.get('code') : urlParams.get('access_token');
-        let expires_in = urlParams.get('expires_in');
-        let auth_code = urlParams.get('auth_code');
         
         if (!configuration) {
             const hash = window.location.hash;
@@ -387,14 +384,8 @@ export default {
             if (hashQuery) {
                 const hashParams = new URLSearchParams(hashQuery);
                 configuration = hashParams.get('configuration');
-                
-                if (!oauth_token && !auth_code) {
-                    platform = hashParams.get('platform');
-                    oauth_token = hashParams.get('access_token');
-                    auth_code = hashParams.get('auth_code');
-                    credentials_type = hashParams.get('credentialsType');
-                    expires_in = hashParams.get('expires_in');
-                }
+                platform = hashParams.get('platform');
+                credentials_type = hashParams.get('credentialsType');
             }
         }
         
@@ -403,13 +394,12 @@ export default {
 
             this.activeTab = 'connection';
 
-            this.$nextTick(() => {
+            // The Connection tab renders only after the template settings load.
+            const openConnection = () => this.$nextTick(() => {
                 const connectionComponent = this.$refs.instagramConnection;
                 if (connectionComponent) {
                     connectionComponent.instagramSettingModal = true;
-                    connectionComponent.verificationData = oauth_token || auth_code;
                     connectionComponent.credentialsType = credentials_type;
-                    connectionComponent.expiresIn = expires_in;
                     
                     if (credentials_type === 'business') {
                         setTimeout(() => {
@@ -428,6 +418,17 @@ export default {
                     }
                 }
             });
+
+            if (this.feedConfig) {
+                openConnection();
+            } else {
+                const stopWatching = this.$watch('feedConfig', (config) => {
+                    if (config) {
+                        stopWatching();
+                        openConnection();
+                    }
+                });
+            }
         }
       },
     },

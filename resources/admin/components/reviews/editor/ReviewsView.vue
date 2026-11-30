@@ -292,6 +292,8 @@ export default {
             platform_type: platformType,
             auth_consumed: true,
             locations: result.locations || {},
+            settings: result.settings || {},
+            business_info: result.business_info || {},
             load_existing: !!result.load_existing
           };
         },
@@ -1092,14 +1094,12 @@ export default {
             return;
           }
 
-          const oauthToken = urlParams.get('oauth_token');
           const authConsumed = urlParams.get('auth_consumed') === 'true';
           const consumedConfiguration = authConsumed ? this.getConsumedAuthConfiguration(platform, 'reviews') : null;
 
           this.hasConfigurationInformation = consumedConfiguration || {
               configuration: true,
               platform: platform || null,
-              oauth_token: oauthToken || null,
               platform_type: 'reviews',
               auth_consumed: authConsumed,
               load_existing: authConsumed

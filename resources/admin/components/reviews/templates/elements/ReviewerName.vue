@@ -1,11 +1,11 @@
 <template>
    <div class="wpsr-reviewer-name-wrapper">
      <a v-if="enableExternalLink === 'true' && isReviewerName === 'true'" class="wpsr-reviewer-name-url" :href="platformName === 'facebook' ? 'https://www.facebook.com/'+sourceId+'/reviews' : safeReviewerUrl" target="_blank">
-       <span class="wpsr-reviewer-name" dir="auto" v-html="reviewerName"></span>
+       <span class="wpsr-reviewer-name" dir="auto">{{ reviewerName }}</span>
        <VerifiedBadge :enableVerifiedBadge="enableVerifiedBadge" :isReviewerName="isReviewerName" :tooltipContent="verifiedBadgeTooltipText" />
      </a>
       <span class="wpsr-reviewer-name-url" v-if="(enableExternalLink === false || (enableExternalLink === false || enableExternalLink === 'false')) && isReviewerName === 'true'">
-          <span class="wpsr-reviewer-name" dir="auto" v-html="reviewerName"></span>
+          <span class="wpsr-reviewer-name" dir="auto">{{ reviewerName }}</span>
           <VerifiedBadge :enableVerifiedBadge="enableVerifiedBadge" :isReviewerName="isReviewerName" :tooltipContent="verifiedBadgeTooltipText" />
       </span>
 

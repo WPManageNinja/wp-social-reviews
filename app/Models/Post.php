@@ -177,7 +177,7 @@ class Post extends Model
 
     public function updateConfigMeta($postId, $meta)
     {
-        update_post_meta($postId, '_wpsr_template_config', $meta);
+        update_post_meta($postId, '_wpsr_template_config', wp_slash($meta));
     }
 
     public function updateDriverMeta($postId, $platform)

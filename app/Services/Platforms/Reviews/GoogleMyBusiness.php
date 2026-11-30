@@ -645,8 +645,11 @@ class GoogleMyBusiness extends BaseReview
             $x++;
             $fetchUrl     = 'https://mybusinessaccountmanagement.googleapis.com/v1/accounts?pageToken='.$this->nextPageToken;
             $accountsData = $this->makeRequest($fetchUrl, false, 'GET', $headers);
+            if (is_wp_error($accountsData)) {
+                break;
+            }
             $this->nextPageToken = Arr::get($accountsData, 'nextPageToken');
-            $accounts = array_merge($accounts, Arr::get($accountsData, 'accounts'));
+            $accounts = array_merge($accounts, Arr::get($accountsData, 'accounts', []));
         }
 
         return $accounts;
@@ -661,8 +664,11 @@ class GoogleMyBusiness extends BaseReview
             throw new \RuntimeException(esc_html($accountsData->get_error_message()));
         }
 
+        $isPartial = false;
         if(Arr::get($accountsData, 'nextPageToken')){
             $accountsData['accounts'] = $this->getNextPageAccountsResponse($headers, $accountsData);
+            // A token left over means some accounts were never read (failed page or page cap).
+            $isPartial = !empty($this->nextPageToken);
         }
 
         $locationsLists = array();
@@ -673,6 +679,13 @@ class GoogleMyBusiness extends BaseReview
                 $accountId   = isset($account[1]) ? $account[1] : '';
                 if (!empty($accountId)) {
                     $locations = $this->getLocationsList($accountData, $headers);
+                    if (is_wp_error($locations)) {
+                        $isPartial = true;
+                        continue;
+                    }
+                    if (!empty($this->locationNextPageToken)) {
+                        $isPartial = true;
+                    }
                     if(!empty($locations)){
                         $locationsLists += $locations;
                     }
@@ -686,6 +699,12 @@ class GoogleMyBusiness extends BaseReview
             );
         }
 
+        // Keep saved locations of accounts this run couldn't read, so connected businesses still sync.
+        $savedLocations = get_option('wpsr_reviews_google_locations_list', []);
+        if ($isPartial && is_array($savedLocations)) {
+            $locationsLists += $savedLocations;
+        }
+
         update_option('wpsr_reviews_google_locations_list', $locationsLists, 'no');
 
         return $locationsLists;
@@ -695,9 +714,13 @@ class GoogleMyBusiness extends BaseReview
     {
         $accountName = Arr::get($accountData, 'name');
         $fetchUrl = "https://mybusinessbusinessinformation.googleapis.com/v1/".$accountName."/locations?pageSize=100&readMask=name,latlng,metadata,profile,serviceItems,title,openInfo";
+        $this->locationNextPageToken = '';
         $data = $this->makeRequest($fetchUrl, false, 'GET', $headers);
+        if (is_wp_error($data)) {
+            return $data;
+        }
 
-        $locations = '';
+        $locations = [];
         if(Arr::get($data, 'nextPageToken')){
             $data['locations'] = $this->getNextLocationsResponse($accountName, $headers, $data);
         }
@@ -720,6 +743,10 @@ class GoogleMyBusiness extends BaseReview
             $x++;
             $fetchUrl = "https://mybusinessbusinessinformation.googleapis.com/v1/".$accountName."/locations?pageSize=100&readMask=name,latlng,metadata,profile,serviceItems,title,openInfo&pageToken=".$this->locationNextPageToken;
             $dataNext = $this->makeRequest($fetchUrl, false, 'GET', $headers);
+            // Keep the token on failure so the caller knows this account wasn't fully read.
+            if (is_wp_error($dataNext)) {
+                break;
+            }
             $this->locationNextPageToken = Arr::get($dataNext, 'nextPageToken');
             $next_locations = Arr::get($dataNext, 'locations', []);
             $locations = array_merge($locations, $next_locations);

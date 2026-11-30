@@ -1,4 +1,4 @@
-import {checkBFScrollbar, formatText, escapeHtml, escapeHtmlAttr} from './helper';
+import {checkBFScrollbar, formatText, escapeHtml, escapeHtmlAttr, wpsrEscapeUrl, wpsrHtmlToText, wpsrDisablePopupEdges, wpsrFocusPopupButton, wpsrShowPopup} from './helper';
 
 let $ = jQuery;
 let templateId = null;
@@ -111,11 +111,11 @@ export default {
     <div class="wpsr-feed-popup-box-wraper">
       <div class="wpsr-feed-popup-box-wraper-inner wpsrm_inner ${className} wpsr-feed-${feedType}">
        ${currentPopupSettings.display_next_prev_arrows === 'true' ?
-            `<div class="wpsr-prev-btn wpsr-fb-feed-prev-btn"><span class="icon-angle-left"></span></div>
-             <div class="wpsr-next-btn wpsr-fb-feed-next-btn"><span class="icon-angle-right"></span></div>` : ``
+            `<button type="button" class="wpsr-prev-btn wpsr-fb-feed-prev-btn" aria-label="Previous post"><span class="icon-angle-left"></span></button>
+             <button type="button" class="wpsr-next-btn wpsr-fb-feed-next-btn" aria-label="Next post"><span class="icon-angle-right"></span></button>` : ``
         }
         
-        <div class="wpsr-feed-popup-close-btn wpsrm_close"></div>
+        <button type="button" class="wpsr-feed-popup-close-btn wpsrm_close" aria-label="Close"></button>
         
          ${(additionalSettings.feed_type === 'video_feed' || additionalSettings.feed_type === 'video_playlist_feed') ?
             `${this.renderVideo()}` : ``
@@ -125,7 +125,7 @@ export default {
               ${video_attachment_url && (currentFeed.status_type === 'added_video' || feed_type === 'video') ?
                 `<div class="wpsr-feed-popup-photo-media">
                     ${optimizedImages ?
-                        `<a href="${escapeHtmlAttr(cta_url)}" target="_blank"><img src="${escapeHtmlAttr(currentFeed.media_url)}" alt="${escapeHtmlAttr(currentFeed.description ? currentFeed.description : '')}"><div class="wpsr-fb-feed-video-play">
+                        `<a href="${wpsrEscapeUrl(cta_url)}" target="_blank"><img src="${escapeHtmlAttr(currentFeed.media_url)}" alt="${escapeHtmlAttr(currentFeed.description ? currentFeed.description : '')}"><div class="wpsr-fb-feed-video-play">
                         <div class="wpsr-fb-feed-video-play-icon"></div></div></a>` :
                         wpsrTimelineVideoSource(currentFeed) ?
                         this.renderTimelineVideo(wpsrTimelineVideoSource(currentFeed)) :
@@ -178,12 +178,12 @@ export default {
                      }
                      
                     ${currentFeed.react_count ?
-                         `<div class="wpsr-fb-feed-reaction-count">${currentFeed.react_count}</div>` : ``
+                         `<div class="wpsr-fb-feed-reaction-count">${escapeHtml(currentFeed.react_count)}</div>` : ``
                      }
                 </div>
                 
                  ${ currentFeed.comments_count ?
-                     `<div class="wpsr-fb-feed-comments-count">${currentFeed.comments_count}</div>` : ``
+                     `<div class="wpsr-fb-feed-comments-count">${escapeHtml(currentFeed.comments_count)}</div>` : ``
                  }
             </div>` : ``
             }
@@ -226,7 +226,7 @@ export default {
           
            ${additionalSettings.feed_type !== 'video_feed' && currentPopupSettings.display_cta_btn === 'true' ? 
             `<div class="wpsr-feed-popup-view-post-cta">
-                <a href="${escapeHtmlAttr(albumCta ? albumCta : cta_url)}" target="_self">
+                <a href="${wpsrEscapeUrl(albumCta ? albumCta : cta_url)}" target="_self">
                   <span class="wpsr-icon icon-facebook-square"></span>
                   <span>${escapeHtml(window.wpsr_ajax_params.view_on_fb)}</span>
                 </a>
@@ -300,7 +300,7 @@ export default {
     renderNonEmbeddableVideo(watchUrl) {
         let thumbnail = wpsrVideoThumbnail(currentFeed);
 
-        return `<a class="wpsr-fb-feed-video-not-embeddable" href="${escapeHtmlAttr(watchUrl)}" target="_blank" rel="nofollow">
+        return `<a class="wpsr-fb-feed-video-not-embeddable" href="${wpsrEscapeUrl(watchUrl)}" target="_blank" rel="nofollow">
             ${thumbnail ? `<img src="${escapeHtmlAttr(thumbnail)}" alt="${escapeHtmlAttr(currentFeed.description ? currentFeed.description : '')}">` : ''}
             <div class="wpsr-fb-feed-video-play"><div class="wpsr-fb-feed-video-play-icon"></div></div>
             <span class="wpsr-fb-feed-video-not-embeddable-note">${escapeHtml(window.wpsr_ajax_params.view_on_fb)}</span>
@@ -314,8 +314,8 @@ export default {
         let id = currentFeed.from ? currentFeed.from.id : '';
 
         return currentPopupSettings.display_profile_photo === 'true' ?
-            `<a class="wpsr-feed-popup-user-photo" href="https://www.facebook.com/${id}" target="_blank" title="${user_name}">
-              <img src="${picture}" />
+            `<a class="wpsr-feed-popup-user-photo" href="https://www.facebook.com/${escapeHtmlAttr(id)}" target="_blank" title="${escapeHtmlAttr(user_name)}">
+              <img src="${escapeHtmlAttr(picture)}" />
             </a>` : '';
     },
 
@@ -325,14 +325,14 @@ export default {
 
         return currentPopupSettings.display_username === 'true' ?
             `<div class="wpsr-feed-popup-user-name" dir="auto">
-                <a href="https://www.facebook.com/${id}" target="_blank" title="${user_name}">${user_name}</a>
+                <a href="https://www.facebook.com/${escapeHtmlAttr(id)}" target="_blank" title="${escapeHtmlAttr(user_name)}">${escapeHtml(user_name)}</a>
               </div>` : '';
     },
 
     renderDate(){
         return (currentPopupSettings.display_date === 'true' && currentFeed.created_time ) ?
             `<div class="wpsr-feed-popup-date">
-               <time datetime="${ currentFeed.created_time }" title="${ currentFeed.created_time }">${ currentFeed.created_time  }</time>
+               <time datetime="${escapeHtmlAttr(currentFeed.created_time)}" title="${escapeHtmlAttr(currentFeed.created_time)}">${escapeHtml(currentFeed.created_time)}</time>
             </div>` : '';
     },
 
@@ -355,7 +355,7 @@ export default {
             <div class="wpsr-feed-popup-user-info wpsr-feed-popup-event-info">     
                 <div class="wpsr-feed-popup-group">
                     <div class="wpsr-feed-popup-user-name" dir="auto">
-                        <a href="https://www.facebook.com/${currentFeed.id}" target="_blank" title="${currentFeed.name}">${currentFeed.name}</a>
+                        <a href="https://www.facebook.com/${escapeHtmlAttr(currentFeed.id)}" target="_blank" title="${escapeHtmlAttr(currentFeed.name)}">${escapeHtml(currentFeed.name)}</a>
                     </div>
                 </div>
             </div>
@@ -365,7 +365,7 @@ export default {
                 <i class="dashicons dashicons-groups"></i>
               </div>
               <div class="wpsr-feed-popup-event-item">
-                ${(currentFeed.interested_count || 0) +( currentFeed.attending_count || 0) + (currentFeed.declined_count || 0) + (currentFeed.noreply_count ||0)}
+                ${escapeHtml(String((currentFeed.interested_count || 0) +( currentFeed.attending_count || 0) + (currentFeed.declined_count || 0) + (currentFeed.noreply_count ||0)))}
                 ${window.wpsr_ajax_params.people_responded}
               </div>
             </div>
@@ -379,7 +379,7 @@ export default {
                     ${window.wpsr_ajax_params.online_event}
                 </div>` : 
                 `<div class="wpsr-feed-popup-event-item wpsr-popup-location">
-                    ${currentFeed.place.name}
+                    ${escapeHtml(currentFeed.place && currentFeed.place.name)}
                 </div>`
               }
             </div>   
@@ -389,23 +389,23 @@ export default {
                     <i class="dashicons dashicons-calendar-alt"></i>
                   </div>
                       <div class="wpsr-feed-popup-event-item wpsr-feed-popup-date" >
-                        <time datetime="${currentFeed.start_time}" title="${currentFeed.start_time}">${currentFeed.start_time}</time>
+                        <time datetime="${escapeHtmlAttr(currentFeed.start_time)}" title="${escapeHtmlAttr(currentFeed.start_time)}">${escapeHtml(currentFeed.start_time)}</time>
                         ${currentFeed.end_time ? `
-                            - <time datetime="${currentFeed.end_time}" title="${currentFeed.end_time}">${currentFeed.end_time}</time>
+                            - <time datetime="${escapeHtmlAttr(currentFeed.end_time)}" title="${escapeHtmlAttr(currentFeed.end_time)}">${escapeHtml(currentFeed.end_time)}</time>
                         ` : ''}
                       </div>
                 </div>`
             }
             ${currentPopupSettings.display_caption === 'true' && `
                 <div class="wpsr-feed-popup-description-text" dir="auto">
-                  <p>${currentFeed.description}</p>
+                  <p>${formatText(currentFeed.description, 'https://facebook.com/hashtag/')}</p>
                 </div>`
             }
     
             ${currentFeed.category && `
                 <div class="wpsr-feed-popup-chip" v-if="feed.category">
                   <div class="wpsr-feed-popup-chip-item">
-                    <span>${currentFeed.category}</span>
+                    <span>${escapeHtml(currentFeed.category)}</span>
                   </div>
                 </div>`
             }
@@ -476,7 +476,7 @@ export default {
         if(photo){
             return `<div class="wpsr-feed-popup-photo-media wpsr-popup-photo" > <div class="wpsr-feed-popup-loader wpsr-popup-loading">
                       <div class="wpsr-spinner-animation"></div>
-                    </div><img src="${photo}" target="_blank"/></div>`;
+                    </div><img src="${escapeHtmlAttr(photo)}" target="_blank"/></div>`;
         } else {
            return photo;
         }
@@ -509,7 +509,7 @@ export default {
         
         if( currentPopupSettings ) {
             let data = this.renderPopupHtml(currentFeed, additionalSettings, currentPopupSettings);
-            parent.append(data);
+            wpsrShowPopup(parent, data);
             let commentBoxHeight = parent.find('.wpsr-feed-popup-comments-wrapper-inner').innerHeight();
             if (commentBoxHeight && commentBoxHeight > 270) {
                 parent.find('.wpsr-feed-popup-comments-wrapper').toggleClass('wpsr-feed-popup-scrollbar');
@@ -627,17 +627,17 @@ export default {
                                                 class="wpsr-feed-popup-carousel-video"
                                                 controls 
                                                 preload="metadata"
-                                                poster="${thumbnailUrl}"
-                                                data-video-url="${videoUrl}"
+                                                poster="${escapeHtmlAttr(thumbnailUrl)}"
+                                                data-video-url="${escapeHtmlAttr(videoUrl)}"
                                             >
-                                                <source src="${videoUrl}" type="video/mp4">
+                                                <source src="${escapeHtmlAttr(videoUrl)}" type="video/mp4">
                                                 Your browser does not support the video tag.
                                             </video>
                                         </div>
                                     </div>`;
                                 } else {
                                     return `<div class="swiper-slide wpsr-image-slide">
-                                        <img src="${thumbnailUrl}" alt="${currentFeed.message}" class="wpsr-feed-popup-carousel-image" style="width: 100%; height: auto; max-height: 70vh; object-fit: contain;">
+                                        <img src="${escapeHtmlAttr(thumbnailUrl)}" alt="${escapeHtmlAttr(wpsrHtmlToText(currentFeed.message))}" class="wpsr-feed-popup-carousel-image" style="width: 100%; height: auto; max-height: 70vh; object-fit: contain;">
                                         <div class="wpsr-fb-feed-video-play">
                                             <div class="wpsr-fb-feed-video-play-icon"></div>
                                         </div>
@@ -646,7 +646,7 @@ export default {
                             } else {
                                 // Handle image attachments
                                 return `<div class="swiper-slide wpsr-image-slide">
-                                    <img src="${attachment.media.image.src}" alt="${currentFeed.message}" class="wpsr-feed-popup-carousel-image">
+                                    <img src="${escapeHtmlAttr(attachment.media.image.src)}" alt="${escapeHtmlAttr(wpsrHtmlToText(currentFeed.message))}" class="wpsr-feed-popup-carousel-image">
                                 </div>`;
                             }
                         }.bind(this)).join('') }
@@ -690,15 +690,34 @@ export default {
     },
     renderPagination(e, parent, templateId, feedId){
         e.preventDefault();
-        parent.find('.wpsr-feed-popup-overlay').remove();
         this.appendFeed(parent, templateId, feedId);
 
         if(currentFeed.attachments && currentFeed.attachments.data && currentFeed.attachments.data[0].subattachments){
             this.activePopupCarousel();
         }
         
-        // Handle video loading for iframes and videos
-        jQuery('iframe, img, video').on('load', function() {
+        this.hideLoaderOnLoad(parent);
+    },
+
+    movePost(e, parent, step) {
+        let target = feedId + step;
+        if (target < 0 || target >= totalFeed) {
+            e.preventDefault();
+            return;
+        }
+
+        feedId = target;
+        this.renderPagination(e, parent, templateId, feedId);
+        this.disableEdgeButtons(parent);
+        wpsrFocusPopupButton(parent, step > 0 ? ['.wpsr-fb-feed-next-btn', '.wpsr-fb-feed-prev-btn'] : ['.wpsr-fb-feed-prev-btn', '.wpsr-fb-feed-next-btn']);
+    },
+
+    disableEdgeButtons(parent) {
+        wpsrDisablePopupEdges(parent, '.wpsr-fb-feed-prev-btn', '.wpsr-fb-feed-next-btn', feedId, totalFeed);
+    },
+
+    hideLoaderOnLoad(parent) {
+        parent.find('.wpsr-feed-popup-overlay').find('iframe, img').on('load', function () {
             jQuery('.wpsr-feed-popup-loader').removeClass('wpsr-popup-loading');
         });
     },
@@ -727,49 +746,23 @@ export default {
         if( playMode === 'popup') {
             this.appendFeed($('body'), templateId, feedId);
 
-            if( feedId === 0 ) {
-                parent.find('.wpsr-fb-feed-prev-btn').addClass('wpsr-link-disable');
-            }
-
-            if( feedId === ( totalFeed - 1) ) {
-                parent.find('.wpsr-fb-feed-next-btn').addClass('wpsr-link-disable');
-            }
+            this.disableEdgeButtons(parent);
 
             let $that = this;
             $('body').off('click', '.wpsr-fb-feed-next-btn').on('click', '.wpsr-fb-feed-next-btn', function(e) {
                 e.stopPropagation();
-                feedId++;
-                $that.renderPagination(e, parent, templateId, feedId);
-    
-                jQuery('iframe, img, video').on('load', function() {
-                    jQuery('.wpsr-feed-popup-loader').removeClass('wpsr-popup-loading');
-                });
-    
-                if (feedId === (totalFeed - 1)) {
-                    parent.find('.wpsr-fb-feed-next-btn').addClass('wpsr-link-disable');
-                }
+                $that.movePost(e, parent, 1);
             });
 
             $('body').off('click', '.wpsr-fb-feed-prev-btn').on('click', '.wpsr-fb-feed-prev-btn', function(e) {
                 e.stopPropagation();
-                feedId--;
-                $that.renderPagination(e, parent, templateId, feedId);
-    
-                jQuery('iframe, img, video').on('load', function() {
-                    jQuery('.wpsr-feed-popup-loader').removeClass('wpsr-popup-loading');
-                });
-    
-                if (feedId === 0) {
-                    parent.find('.wpsr-fb-feed-prev-btn').addClass('wpsr-link-disable');
-                }
+                $that.movePost(e, parent, -1);
             });
 
             if (currentFeed.status_type === "shared_story") {
                 return false;
             } else {
-                jQuery('iframe, img, video').on('load', function() {
-                    jQuery('.wpsr-feed-popup-loader').removeClass('wpsr-popup-loading');
-                });
+                this.hideLoaderOnLoad(parent);
                 this.activePopupCarousel();
             }
             e.preventDefault();

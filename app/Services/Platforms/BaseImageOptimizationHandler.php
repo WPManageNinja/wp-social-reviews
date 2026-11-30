@@ -446,6 +446,46 @@ abstract class BaseImageOptimizationHandler
         return trailingslashit($upload['baseurl']) . trailingslashit(WPSOCIALREVIEWS_UPLOAD_DIR_NAME) . $this->platform;
     }
 
+    /**
+     * @param string $dir
+     * @return string|false real path of $dir when it sits inside the plugin's own upload folder
+     */
+    protected function resolveInsideUploadRoot($dir)
+    {
+        $upload = wp_upload_dir();
+
+        return GlobalHelper::resolvePathInside(
+            trailingslashit($upload['basedir']) . WPSOCIALREVIEWS_UPLOAD_DIR_NAME,
+            $dir
+        );
+    }
+
+    /**
+     * @param string $platform
+     * @param string $userName
+     * @return string|false real path of one account's folder, strictly inside its platform's folder
+     */
+    protected function resolveAccountDir($platform, $userName)
+    {
+        $userName = (string) $userName;
+        if (!GlobalHelper::isPlainSlug($platform) || $userName === '' || GlobalHelper::hasDotSegment($userName)) {
+            return false;
+        }
+
+        $platformDir = $this->getUploadDir($platform);
+
+        // realpath() would follow a link to another account's folder, so refuse any link on the way.
+        $walked = $platformDir;
+        foreach (explode('/', $userName) as $segment) {
+            $walked .= '/' . $segment;
+            if (is_link($walked)) {
+                return false;
+            }
+        }
+
+        return GlobalHelper::resolvePathInside($platformDir, $platformDir . '/' . $userName);
+    }
+
     public function getUploadDir($platform)
     {
         $errorManager = new PlatformErrorManager();

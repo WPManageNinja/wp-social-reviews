@@ -48,3 +48,6 @@ dev-works/pr-*.md
 
 # code-review-graph knowledge graph — optional local tooling, see dev/README.md
 .code-review-graph/
+dev-works/admin-redesign/
+dev-works/instagram-performance-benchmark-artifacts
+dev-works/tiktok-performance-benchmark-artifacts

@@ -1,6 +1,7 @@
 <?php
 
 namespace WPSocialReviews\App\Services\Platforms\Chats;
+use WPSocialReviews\App\Services\Helper as GlobalHelper;
 use WPSocialReviews\Framework\Support\Arr;
 
 if (!defined('ABSPATH')) {
@@ -9,6 +10,22 @@ if (!defined('ABSPATH')) {
 
 class Helper
 {
+    /**
+     * Decode a stored chat config by its content: the format depends on the charset at
+     * save time, which a database migration or an import can change.
+     *
+     * @param mixed $meta
+     * @return array Empty when the stored value is not a usable config.
+     */
+    public static function decodeConfig($meta)
+    {
+        if (is_string($meta)) {
+            $meta = is_serialized($meta) ? GlobalHelper::safeUnserialize($meta) : json_decode($meta, true);
+        }
+
+        return is_array($meta) ? $meta : [];
+    }
+
     public static function getSvgIcons($configs = [], $channel = [], $type = '')
     {
         $settings = $configs[$configs['template']];
@@ -144,14 +161,15 @@ class Helper
 
     public static function encodeCredentials($credential)
     {
-        if(strpos($credential, 'mailto') !== false){
-            $credential = explode('mailto:', $credential);
-            $credential = 'mailto:'.antispambot($credential[1], 1);
-        }
+        $credential = (string) $credential;
 
-        if(strpos($credential, 'tel') !== false){
-            $credential = explode('tel:', $credential);
-            $credential = 'tel:'.antispambot($credential[1], 1);
+        // Prefix checks only: "hotel" or "telegram" in a URL, or an encoded email, is not a tel: link.
+        if (strpos($credential, 'mailto:') === 0) {
+            $credential = 'mailto:' . antispambot(substr($credential, strlen('mailto:')), 1);
+        } elseif (strpos($credential, 'tel:') === 0) {
+            // esc_url_raw() turns spaces into %20, which antispambot() would encode again; tel: allows no spaces.
+            $number = str_replace('%20', '', substr($credential, strlen('tel:')));
+            $credential = 'tel:' . antispambot($number, 1);
         }
 
         if(strpos($credential, '?users=') !== false){

@@ -315,6 +315,43 @@ class Helper
         return $text;
     }
 
+    /**
+     * @param string $baseDir
+     * @param string $path
+     * @return string|false real path of $path when it sits strictly inside $baseDir
+     */
+    public static function resolvePathInside($baseDir, $path)
+    {
+        $baseDir = (string) $baseDir;
+        $path    = (string) $path;
+
+        // realpath() cannot resolve stream wrappers such as s3://, so those compare as text.
+        $isStream = strpos($baseDir, '://') !== false;
+        if ($isStream && self::hasDotSegment($path)) {
+            return false;
+        }
+
+        $base = $isStream ? $baseDir : realpath($baseDir);
+        $real = $isStream ? rtrim($path, '/') : realpath($path);
+        if (!$base || !$real) {
+            return false;
+        }
+
+        $base = rtrim(str_replace('\\', '/', $base), '/') . '/';
+
+        return strpos(str_replace('\\', '/', $real), $base) === 0 ? $real : false;
+    }
+
+    public static function isPlainSlug($value)
+    {
+        return is_string($value) && preg_match('/\A[A-Za-z0-9_-][A-Za-z0-9._-]*\z/', $value) === 1;
+    }
+
+    public static function hasDotSegment($path)
+    {
+        return preg_match('#(?:\A|[\\\\/])\.{1,2}(?:[\\\\/]|\z)#', (string) $path) === 1;
+    }
+
     public static function shortNumberFormat($number)
     {
         if(empty($number)){
@@ -671,6 +708,8 @@ class Helper
         $wpsr_allowed = wp_kses_allowed_html('post');
 
         $wpsr_allowed['a']['tabindex'] = true;
+        $wpsr_allowed['img']['srcset'] = true;
+        $wpsr_allowed['img']['sizes'] = true;
         $wpsr_allowed['svg'] = [
             'class' => true, 'width' => true, 'height' => true, 'viewbox' => true, 'fill' => true, 'xmlns' => true,
             'aria-hidden' => true, 'aria-label' => true, 'role' => true, 'focusable' => true,
@@ -760,12 +799,24 @@ class Helper
         }
     }
 
+    /**
+     * Format used until the site saves one. Sites without a stored default keep jpg,
+     * because their existing optimized files are named .jpg.
+     */
+    public static function getDefaultImageFormat()
+    {
+        $statuses = get_option('wpsr_statuses', []);
+
+        return Arr::get($statuses, 'default_image_format') === 'webp' ? 'webp' : 'jpg';
+    }
+
     public static function getOptimizeImageFormat()
     {
+        $default_format = self::getDefaultImageFormat();
         $image_format = get_option('wpsr_global_settings', []);
-        $image_format = Arr::get($image_format, 'global_settings.advance_settings.optimize_image_format', 'jpg');
+        $image_format = Arr::get($image_format, 'global_settings.advance_settings.optimize_image_format', $default_format);
 
-        return in_array($image_format, ['jpg', 'webp'], true) ? $image_format : 'jpg';
+        return in_array($image_format, ['jpg', 'webp'], true) ? $image_format : $default_format;
     }
 
     public static function getEncryptionErrorData()

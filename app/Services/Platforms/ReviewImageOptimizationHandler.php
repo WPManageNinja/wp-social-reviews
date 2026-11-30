@@ -5,7 +5,9 @@ namespace WPSocialReviews\App\Services\Platforms;
 use WPSocialReviews\App\Models\Review;
 use WPSocialReviews\App\Models\OptimizeImage;
 use WPSocialReviews\Framework\Support\Arr;
+use WPSocialReviews\App\Services\PermissionManager;
 use WPSocialReviews\App\Services\Platforms\Reviews\Helper;
+use WPSocialReviews\App\Services\Helper as GlobalHelper;
 
 class ReviewImageOptimizationHandler extends BaseImageOptimizationHandler
 {
@@ -66,9 +68,19 @@ class ReviewImageOptimizationHandler extends BaseImageOptimizationHandler
             $templateMeta       = get_post_meta($templateId, '_wpsr_template_config', true);
             $formattedMeta = json_decode($templateMeta, true);
 
-            if (is_array($formattedMeta) && isset($formattedMeta['platform'])) {
-                $formattedMeta['platform'] = $platforms;
+            $formattedMeta = is_array($formattedMeta) ? $formattedMeta : [];
+
+            // The editor previews platforms before they are saved. Anyone else may only narrow the template's own list.
+            if (!PermissionManager::currentUserCanManagePostType(get_post_type($templateId))) {
+                $platforms = array_values(array_intersect($platforms, (array) Arr::get($formattedMeta, 'platform', [])));
             }
+
+            if (empty($platforms)) {
+                echo json_encode(['images_data' => []]);
+                wp_die();
+            }
+
+            $formattedMeta['platform'] = $platforms;
 
             $formattedMeta      = Helper::formattedTemplateMeta($formattedMeta);
             $reviewsData        = Review::collectReviewsAndBusinessInfo($formattedMeta, $templateId);
@@ -101,7 +113,7 @@ class ReviewImageOptimizationHandler extends BaseImageOptimizationHandler
             }, $reviewIds->toArray());
 
             echo json_encode(['images_data' => $mediaIds]);
-            die();
+            wp_die();
         }
     }
 
@@ -163,16 +175,63 @@ class ReviewImageOptimizationHandler extends BaseImageOptimizationHandler
         }
     }
 
-    public function deleteBusinessMediaByUserName($platform, $userName)
+    /**
+     * @param string $platform
+     * @param string $userName
+     * @param bool   $isConfigured true when the source is a connected one
+     * @return bool false when the values cannot name one known source's media folder, so nothing was deleted
+     */
+    public function deleteBusinessMediaByUserName($platform, $userName, $isConfigured = false)
     {
+        $userName = (string) $userName;
+        if (!GlobalHelper::isPlainSlug($platform) || $userName === '' || GlobalHelper::hasDotSegment($userName)) {
+            return false;
+        }
+
+        // A parent of nested source folders (accounts/1/...) is not a source of its own.
+        if (!$isConfigured && !$this->isKnownSource($platform, $userName)) {
+            return false;
+        }
+
         (new OptimizeImage())->deleteMediaByUserName($userName, $platform);
-        $uploadDir = $this->getUploadDir($platform) . '/' . $userName;
-        $this->deleteDirectory($uploadDir);
+        $uploadDir = $this->resolveAccountDir($platform, $userName);
+        if ($uploadDir) {
+            $this->deleteAccountFiles($uploadDir);
+        }
+
+        return true;
+    }
+
+    private function isKnownSource($platform, $userName)
+    {
+        return Review::where('platform_name', $platform)->where('source_id', $userName)->exists()
+            || OptimizeImage::where('platform', $platform)->where('user_name', $userName)->exists();
+    }
+
+    // Source IDs may contain slashes, so an account folder can sit above another account's folder.
+    private function deleteAccountFiles($dir)
+    {
+        $dir = $this->resolveInsideUploadRoot($dir);
+        if (!$dir || !is_dir($dir)) {
+            return;
+        }
+
+        foreach (new \FilesystemIterator($dir, \FilesystemIterator::SKIP_DOTS) as $item) {
+            if ($item->isLink() || !$item->isDir()) {
+                wp_delete_file($item->getPathname());
+            }
+        }
+
+        $wp_filesystem = $this->getWpFilesystem();
+        if ($wp_filesystem) {
+            $wp_filesystem->rmdir($dir);
+        }
     }
 
     public function deleteDirectory($dir)
     {
-        if (!is_dir($dir)) {
+        $dir = $this->resolveInsideUploadRoot($dir);
+        if (!$dir || !is_dir($dir)) {
             return false;
         }
 
@@ -189,7 +248,7 @@ class ReviewImageOptimizationHandler extends BaseImageOptimizationHandler
     {
         $iterator = new \FilesystemIterator($dir, \FilesystemIterator::SKIP_DOTS);
         foreach ($iterator as $item) {
-            if ($item->isDir()) {
+            if ($item->isDir() && !$item->isLink()) {
                 $this->deleteDirectoryContents($item->getPathname());
                 // Use WordPress filesystem method instead of direct rmdir()
                 $wp_filesystem = $this->getWpFilesystem();

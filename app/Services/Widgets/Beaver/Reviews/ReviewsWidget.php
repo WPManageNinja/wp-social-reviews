@@ -56,7 +56,7 @@ FLBuilder::register_module('WPSR_Fl_Reviews_Module', array(
                     'template_id'  => array(
                         'type'         => 'select',
                         'label'        => __( 'Select a Template', 'wp-social-reviews' ),
-                        'options'      => Helper::getTemplates(['twitter', 'youtube', 'instagram'])
+                        'options'      => Helper::getEditorTemplates(['twitter', 'youtube', 'instagram'])
                     ),
                 )
             )

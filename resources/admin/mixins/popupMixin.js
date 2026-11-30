@@ -48,7 +48,10 @@ export const popupMixin = {
             let upload_url = this.appVars.upload_url;
             let image_format = this.appVars.image_format
             let directory = upload_url + 'instagram' +'/' +  feed.username + '/' + feed.id + '_' + settings.post_settings.resolution + '.'+ image_format;
-            return image_settings.optimized_images === 'true' ? directory : feed.media_url;
+            // A placeholder is replaced only by an image the server has confirmed saving since the feed loaded.
+            let saved = (window.wpsrSavedImageIds || []).includes(String(feed.id));
+            let needsSavedImage = saved && feed.media_type !== 'VIDEO' && (!feed.media_url || feed.media_url.includes('placeholder'));
+            return image_settings.optimized_images === 'true' && needsSavedImage ? directory : feed.media_url;
         },
     }
 }

@@ -21,13 +21,44 @@ class MediaManager {
         $this->image_format = GlobalHelper::getOptimizeImageFormat();
     }
 
+    /**
+     * Instagram with optimized images on and GDPR off: local copies replace the remote media as they
+     * are saved, and videos keep playing. With GDPR on, only local images may reach a visitor.
+     *
+     * @return bool
+     */
+    public function usesRemoteUntilLocal()
+    {
+        return $this->platform === 'instagram'
+            && Arr::get($this->image_settings, 'optimized_images') === 'true'
+            && Arr::get($this->image_settings, 'has_gdpr') !== 'true';
+    }
+
+    /**
+     * The saved copy of a post's image, or an empty string when there is none yet.
+     *
+     * @param array $post
+     * @return string
+     */
+    public function getSavedImageUri($post)
+    {
+        return in_array(Arr::get($post, 'id'), $this->resized_image_ids) ? (string) $this->getLocaImageUri($post) : '';
+    }
+
     public function getMediaUri($post)
     {   
+        if ($this->usesRemoteUntilLocal()) {
+            $saved = $this->getMediaType($post) === 'VIDEO' ? '' : $this->getSavedImageUri($post);
+            return $saved ?: $this->getPlatformRemoteUri($post);
+        }
+
         $media_id = $this->platform == 'reviews' ? Arr::get($post, 'review_id') : Arr::get($post, 'id');
         $optimized_image = Arr::get($this->image_settings, 'optimized_images');
         if((($optimized_image == 'true' && $this->platform != 'reviews') || ( $optimized_image == 'true' && $this->platform == 'reviews')) || Arr::get($this->image_settings, 'has_gdpr') === "true") {
             if(in_array($media_id, $this->resized_image_ids)) {
-                return $this->getLocaImageUri($post);
+                $local = $this->getLocaImageUri($post);
+                // An empty URL would make the Instagram view fall back to the remote one.
+                return $local || $this->platform !== 'instagram' ? $local : $this->getPlaceholderUri();
             }
             return ($this->platform == 'instagram' || $this->platform == 'facebook_feed' || $this->platform == 'tiktok' || $this->platform == 'youtube' ) ? $this->getPlaceholderUri() : '';
         }
@@ -94,8 +125,13 @@ class MediaManager {
     public function getMediaType($post)
     {
         //if gdpr or optimize images are on we have to return IMAGE as video will not be store locally.
-        if(Arr::get($this->image_settings, 'optimized_images') === 'true' || Arr::get($this->image_settings, 'has_gdpr') === "true") {
+        if(!$this->usesRemoteUntilLocal() && (Arr::get($this->image_settings, 'optimized_images') === 'true' || Arr::get($this->image_settings, 'has_gdpr') === "true")) {
             return 'IMAGE';
+        }
+
+        if ($this->usesRemoteUntilLocal()) {
+            $first = Arr::get($post, 'media_type') === 'CAROUSEL_ALBUM' ? Arr::get($post, 'children.data.0.media_type') : Arr::get($post, 'media_type');
+            return $first === 'VIDEO' ? 'VIDEO' : 'IMAGE';
         }
 
         if(Arr::get($post, 'media_type', false) === 'CAROUSEL_ALBUM' && $this->platform == 'instagram') {

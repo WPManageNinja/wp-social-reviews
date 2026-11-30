@@ -231,6 +231,11 @@
   }
 }
 
+// sizes="auto" hides the photo's own proportions, so a width of auto would not match its crop.
+.wpsr-ig-feed-wrapper .wpsr-ig-post .wpsr-ig-post-media img[sizes^="auto"]{
+  width: 100%;
+}
+
 // Inline display mode is the only one that renders the native controls, and cover-cropping
 // puts the control bar's left half outside the card, where it cannot be clicked.
 // max-width overrides the base rule's `inherit`, which picks up whatever the theme put on the

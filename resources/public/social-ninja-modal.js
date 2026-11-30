@@ -5,7 +5,7 @@ import FacebookPopup from './_facebook-popup';
 import TiktokPopup from './_tiktok-popup';
 import ReviewPhotos from './_review-photos';
 
-import Helper, { wpsrRelayoutMasonry } from './helper.js';
+import Helper, { wpsrPopupReturnTargets, wpsrReleasePopupMedia, wpsrRelayoutMasonry, wpsrReturnPopupFocus } from './helper.js';
 
 window.wpsrHelper = Helper;
 
@@ -46,8 +46,7 @@ jQuery(document).ready(function ($) {
         ReviewPhotos.init(e, this);
     });
 
-    // Element that opened the popup, so focus can go back there on close.
-    let wpsrPopupOpener = null;
+    let wpsrPopupReturn = [];
 
     const wpsrFocusableInPopup = ($overlay) => $overlay
         .find('a[href], button, video[controls], [tabindex]:not([tabindex="-1"])')
@@ -64,23 +63,22 @@ jQuery(document).ready(function ($) {
             video[0].pause();
         }
 
+        wpsrReleasePopupMedia($overlay);
         $overlay.remove();
         document.body.classList.remove('wpsr-feed-popup-active');
 
-        if (wpsrPopupOpener && document.body.contains(wpsrPopupOpener)) {
-            wpsrPopupOpener.focus();
-        }
-        wpsrPopupOpener = null;
+        wpsrReturnPopupFocus(wpsrPopupReturn);
+        wpsrPopupReturn = [];
     }
 
     // Popups are appended by each platform's init(), so adopt whichever one just opened.
-    function wpsrAdoptOpenPopup(opener) {
+    function wpsrAdoptOpenPopup(returnTargets) {
         const $overlay = $('.wpsrm-overlay');
         if (!$overlay.length) {
             return;
         }
 
-        wpsrPopupOpener = opener || null;
+        wpsrPopupReturn = returnTargets;
         $overlay.attr({'role': 'dialog', 'aria-modal': 'true'});
         if (!$overlay.attr('aria-label')) {
             $overlay.attr('aria-label', 'Post details');
@@ -92,9 +90,10 @@ jQuery(document).ready(function ($) {
 
     // Every popup opens through one of the .init() handlers above.
     $(document).on('click', '.wpsr-yt-video-playmode, .wpsr-twitter-playmode, .wpsr-ig-playmode, .wpsr-fb-feed-playmode, .wpsr-tiktok-feed-playmode, .wpsr-tiktok-feed-video-playmode, .wpsr-tiktok-icon-position, .wpsr-review-photos-playmode', function () {
-        const opener = this;
+        // Read now: opening moves focus into the popup.
+        const returnTargets = wpsrPopupReturnTargets(this);
         window.setTimeout(function () {
-            wpsrAdoptOpenPopup(opener);
+            wpsrAdoptOpenPopup(returnTargets);
         }, 0);
     });
 

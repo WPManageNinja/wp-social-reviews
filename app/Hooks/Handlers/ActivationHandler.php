@@ -66,6 +66,12 @@ class ActivationHandler
     {
         $statuses = get_option( 'wpsr_statuses', []);
         if( !isset($statuses['installed_time']) ){
+            // Every optimized image is stored in this folder, so without it no .jpg file can be orphaned.
+            $uploadDir = trailingslashit(wp_get_upload_dir()['basedir']) . WPSOCIALREVIEWS_UPLOAD_DIR_NAME;
+            if (!file_exists($uploadDir) && wp_image_editor_supports(['mime_type' => 'image/webp'])) {
+                $statuses['default_image_format'] = 'webp';
+            }
+
             $statuses['installed_time'] = strtotime("now");
             update_option('wpsr_statuses', $statuses, false);
         }

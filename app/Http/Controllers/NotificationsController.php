@@ -136,11 +136,11 @@ class NotificationsController extends Controller
             $feed_template_style_meta = get_post_meta($template['ID'], '_wpsr_template_styles_config', true);
     
             if ($templateConfig) {
-                update_post_meta($templateId, '_wpsr_template_config', $templateConfig);
+                update_post_meta($templateId, '_wpsr_template_config', wp_slash($templateConfig));
             }
     
             if ($feed_template_style_meta) {
-                update_post_meta($templateId, '_wpsr_template_styles_config', $feed_template_style_meta);
+                update_post_meta($templateId, '_wpsr_template_styles_config', wp_slash($feed_template_style_meta));
             }
 
             if (count($ids) === 1) {

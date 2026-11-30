@@ -87,7 +87,7 @@ class SocialChat extends BaseChat
         }
 
         $settings = 'utf8mb3' === $charset ? json_encode($settings, JSON_UNESCAPED_UNICODE) : serialize($settings);
-        update_post_meta($postId, '_wpsr_template_config', $settings);
+        update_post_meta($postId, '_wpsr_template_config', wp_slash($settings));
 
         // Clear LiteSpeed cache if plugin is active
         if(defined('LSCWP_V')) {
@@ -101,11 +101,7 @@ class SocialChat extends BaseChat
 
     public function processMetadata($templateID)
     {
-        global $wpdb;
-        $charset = $wpdb->get_col_charset( $wpdb->posts, 'post_content' );
-        $feed_meta       = get_post_meta($templateID, '_wpsr_template_config', true);
-
-        return 'utf8mb3' === $charset ? json_decode($feed_meta, true) : GlobalHelper::safeUnserialize($feed_meta);
+        return chatHelper::decodeConfig(get_post_meta($templateID, '_wpsr_template_config', true));
     }
 
 

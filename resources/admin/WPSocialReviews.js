@@ -526,7 +526,9 @@ export default class WPSocialReviews {
     generateURLsFromText(str) {
         if (!str) return '';
 
-        return str.replace(/[A-Za-z]+:\/\/[A-Za-z0-9-_]+\.[A-Za-z0-9-_:%&~\?\/.=]+/g, (url) => {
+        return str.replace(/[A-Za-z]+:\/\/[A-Za-z0-9-_]+\.(?:&amp;|[A-Za-z0-9-_:%&~\?\/.=])+/g, (url) => {
+            // Callers pass escaped text; decode so "&" is not escaped twice.
+            url = url.replace(/&amp;/g, '&');
             let escapedUrl = this.escapeHtmlAttr(url);
             let escapedText = this.escapeHtml(url);
             return '<a href="' + escapedUrl + '" target="_blank">' + escapedText + '</a>';
@@ -628,15 +630,13 @@ export default class WPSocialReviews {
         let countWord = content.split(" ", length);
 
         if ((countWord.length > length || countWord.length !== 0) && length !== undefined) {
-            let excerpt;
             let addContent;
-            excerpt = this.truncateHTML(content, length);
-            let hideContent = content.substring(excerpt.length, content.length);
+            const { excerpt, hideContent } = this.truncateHTML(content, length);
 
-            if(content.length > excerpt.length) {
+            if (hideContent) {
                 addContent = excerpt + "<span class='wpsr_add_read_more_slice_content'>" + hideContent + "</span><span class='wpsr_read_more'>" + this.$t('Read More') + "</span><span class='wpsr_read_less'>" + this.$t('Read Less') + "</span>";
             } else {
-                addContent = excerpt;
+                addContent = content;
             }
             return addContent || '';
         } else {
@@ -648,17 +648,20 @@ export default class WPSocialReviews {
      * Truncate HTML content by word count while preserving safe HTML structure
      * @param {string} html - HTML content to truncate
      * @param {number} wordLimit - Maximum number of words
-     * @returns {string} Truncated HTML with only safe tags
+     * @returns {{excerpt: string, hideContent: string}} Safe excerpt and the rest, '' when nothing is left
      */
     truncateHTML(html, wordLimit) {
-        if (!html) return '';
-        if (!wordLimit) return html;
+        if (!html || !wordLimit) return { excerpt: html || '', hideContent: '' };
 
         let div = document.createElement('div');
         div.innerHTML = html;
 
         let result = '';
         let wordCount = 0;
+
+        // Where the excerpt ends in the source; its rendered length says nothing about that.
+        const rest = document.createRange();
+        rest.selectNodeContents(div);
 
         // No A: links are dropped.
         const allowedTags = ['P', 'BR', 'SPAN'];
@@ -672,10 +675,13 @@ export default class WPSocialReviews {
                 let words = node.nodeValue.split(/\s+/);
 
                 if (wordCount + words.length > wordLimit) {
-                    result += words.slice(0, wordLimit - wordCount).join(" ");
+                    const visible = words.slice(0, wordLimit - wordCount).join(" ");
+                    result += this.escapeHtml(visible);
+                    rest.setStart(node, visible.length);
                     wordCount = wordLimit;
                 } else {
-                    result += node.nodeValue;
+                    result += this.escapeHtml(node.nodeValue);
+                    rest.setStart(node, node.nodeValue.length);
                     wordCount += words.length;
                 }
             } else if (node.nodeType === Node.ELEMENT_NODE) {
@@ -726,7 +732,13 @@ export default class WPSocialReviews {
             }
         }
 
-        return result || '';
+        if (wordCount < wordLimit) return { excerpt: result, hideContent: '' };
+
+        const remaining = document.createElement('div');
+        remaining.appendChild(rest.cloneContents());
+        const hasMore = remaining.textContent.trim() !== '' || remaining.querySelector('img');
+
+        return { excerpt: result, hideContent: hasMore ? remaining.innerHTML : '' };
     }
 
     get_platform_icon(platform, type = '') {

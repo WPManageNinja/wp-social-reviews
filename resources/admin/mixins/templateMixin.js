@@ -53,6 +53,7 @@ export const templateMixin = {
                     }
                     
                     if(image_data_arrays.images_data) {
+                        window.wpsrSavedImageIds = Object.values(image_data_arrays.images_data).map(String);
                         this.loadImage(image_data_arrays.images_data);
                     }
                 }
@@ -82,7 +83,11 @@ export const templateMixin = {
                     self.find(`.wpsr-fb-feed-image`).removeClass("wpsr-animated-background");
                     self.find(`.wpsr-fb-feed-image`).css('height: auto')
                     self.find(`.wpsr-fb-feed-image`).removeClass("wpsr-hide");
-                    self.find(`.wpsr-${that.platform_short}-post-img`).attr('src', image);
+                    let postImg = self.find(`.wpsr-${that.platform_short}-post-img`);
+                    // An Instagram photo already showing is kept: the id list can include images that failed to save.
+                    if (that.platform !== 'instagram' || !postImg.attr('src') || postImg.attr('src').includes('placeholder')) {
+                        postImg.attr('src', image);
+                    }
                     self.find(`.wpsr-${that.platform_short}-post-img`).addClass("wpsr-show");
                     self.find(`.wpsr-${that.platform_short}-post-img`).removeClass("wpsr-hide");
                     self.find(`.wpsr-${that.platform_short}-feed-video-play`).removeClass("wpsr-hide")
@@ -141,6 +146,8 @@ export const templateMixin = {
                     //image settings for feeds
                     if(response.data.image_settings) {
                         this.image_settings = response.data.image_settings;
+                        // Images confirmed for an earlier load may have been reset since.
+                        window.wpsrSavedImageIds = [];
                         //save and show images if settings in done
                         let responseSettings = response.data.settings;
                         if((this.platform === 'instagram' || this.platform === 'facebook_feed' || this.platform === 'tiktok' || this.platform === 'youtube') && this.image_settings && this.image_settings.optimized_images === 'true') {

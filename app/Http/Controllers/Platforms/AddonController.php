@@ -12,10 +12,10 @@ class AddonController extends Controller
     {
         $platform = sanitize_text_field($request->get('platform', ''));
         if ($platform === 'tiktok') {
-            $this->handleNinjaTikTokInstall();
+            return $this->handleNinjaTikTokInstall();
         }
         if( $platform === 'fluent_forms' ) {
-            $this->handleFluentFormInstall();
+            return $this->handleFluentFormInstall();
         }
     }
 
@@ -43,7 +43,13 @@ class AddonController extends Controller
             ]);
         }
 
-        $this->installCustomTikTokFeed();
+        $error = $this->installCustomTikTokFeed();
+
+        if ($error || !defined('CUSTOM_FEED_FOR_TIKTOK')) {
+            return $this->sendError([
+                'message' => $error ?: __('Custom Feed for TikTok could not be installed or activated. Please install it from the Plugins page.', 'wp-social-reviews')
+            ]);
+        }
 
         wp_send_json_success([
             'message' => __('Custom Feed for TikTok Plugin activated successfully', 'wp-social-reviews'),
@@ -59,7 +65,7 @@ class AddonController extends Controller
             'repo-slug' => 'custom-feed-for-tiktok',
             'file'      => 'custom-feed-for-tiktok.php',
         ];
-        $this->backgroundInstaller($plugin, $plugin_id);
+        return $this->backgroundInstaller($plugin, $plugin_id);
     }
 
     private function installFluentForm()
@@ -73,8 +79,12 @@ class AddonController extends Controller
         $this->backgroundInstaller($plugin, $plugin_id);
     }
 
+    /**
+     * @return string The install or activation error message, or '' when none occurred.
+     */
     private function backgroundInstaller($plugin_to_install, $plugin_id)
     {
+        $error = '';
         if (!empty($plugin_to_install['repo-slug'])) {
             require_once ABSPATH . 'wp-admin/includes/file.php';
             require_once ABSPATH . 'wp-admin/includes/plugin-install.php';
@@ -161,6 +171,7 @@ class AddonController extends Controller
                     $activate = true;
 
                 } catch (\Exception $e) {
+                    $error = $e->getMessage();
                 }
 
                 ob_end_clean();
@@ -176,9 +187,12 @@ class AddonController extends Controller
                     }
 
                 } catch (\Exception $e) {
+                    $error = $e->getMessage();
                 }
             }
         }
+
+        return $error;
     }
 
     private function associatePluginFile($plugins, $key)

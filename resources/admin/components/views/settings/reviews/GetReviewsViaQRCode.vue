@@ -231,7 +231,7 @@
                 <p class="wpsr-qr-code-description">{{$t('Download the QR code and distribute as needed.')}}</p>
               </div>
               <span class="wpsr-qr-code">
-                <qrcode-vue class="wpsr-qr-code-image" ref="qrCode" :value="qrCodeInfo.qrcode_url" :size="dialogQrCodeSize" level="H"></qrcode-vue>
+                <qrcode-vue class="wpsr-qr-code-image" ref="qrCode" render-as="svg" :value="qrCodeInfo.qrcode_url" :size="dialogQrCodeSize" level="H"></qrcode-vue>
                 <span class="wpsr-qr-code-download-wrapper">
                   <el-button size="small" type="default" @click="downloadQRCode('svg')">
                     <el-icon><Download /></el-icon>
@@ -469,28 +469,31 @@ export default {
       return true;
     },
     downloadQRCode(format) {
-      const canvas = this.$refs.qrCode.$el.querySelector("canvas");
-      const dataURL =
-        format === "svg"
-          ? canvas.toDataURL("image/svg+xml")
-          : canvas.toDataURL("image/png");
-      const blob = this.dataURLtoBlob(dataURL);
+      const svg = this.$refs.qrCode?.$el;
+      if (!svg) return;
+      const svgBlob = new Blob([new XMLSerializer().serializeToString(svg)], { type: "image/svg+xml" });
+      if (format === "svg") {
+        this.saveBlob(svgBlob, "qrcode.svg");
+        return;
+      }
+      const svgUrl = URL.createObjectURL(svgBlob);
+      const image = new Image();
+      image.onload = () => {
+        const canvas = document.createElement("canvas");
+        canvas.width = canvas.height = this.dialogQrCodeSize * 4;
+        canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
+        URL.revokeObjectURL(svgUrl);
+        canvas.toBlob((blob) => blob && this.saveBlob(blob, "qrcode.png"), "image/png");
+      };
+      image.src = svgUrl;
+    },
+    saveBlob(blob, filename) {
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `qrcode.${format}`;
+      a.download = filename;
       a.click();
       URL.revokeObjectURL(url);
-    },
-    dataURLtoBlob(dataURL) {
-      const [header, data] = dataURL.split(",");
-      const mime = header.match(/:(.*?);/)[1];
-      const binary = atob(data);
-      const array = new Uint8Array(binary.length);
-      for (let i = 0; i < binary.length; i++) {
-        array[i] = binary.charCodeAt(i);
-      }
-      return new Blob([array], { type: mime });
     },
     beforeDeleteHandler(qrCode) {
       this.deletingItem = qrCode;

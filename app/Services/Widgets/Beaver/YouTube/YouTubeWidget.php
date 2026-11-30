@@ -49,7 +49,7 @@ FLBuilder::register_module('WPSR_Fl_YouTube_Module', array(
                     'template_id'  => array(
                         'type'         => 'select',
                         'label'        => __( 'Select a Template', 'wp-social-reviews' ),
-                        'options'      => Helper::getTemplates(['youtube'])
+                        'options'      => Helper::getEditorTemplates(['youtube'])
                     ),
                 )
             )

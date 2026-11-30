@@ -305,10 +305,7 @@ export default {
       const urlParams = new URLSearchParams(queryString);
       configuration = urlParams.get('configuration');
       
-      // Extract Facebook-specific parameters
       let platform = urlParams.get('platform');
-      let oauth_token = urlParams.get('access_token');
-      let auth_code = urlParams.get('auth_code');
       
       if (!configuration) {
         const hash = window.location.hash;
@@ -316,13 +313,7 @@ export default {
         if (hashQuery) {
           const hashParams = new URLSearchParams(hashQuery);
           configuration = hashParams.get('configuration');
-          
-          // Also check hash params for Facebook parameters
-          if (!oauth_token && !auth_code) {
-            platform = hashParams.get('platform');
-            oauth_token = hashParams.get('access_token');
-            auth_code = hashParams.get('auth_code');
-          }
+          platform = hashParams.get('platform');
         }
       }
       
@@ -336,7 +327,6 @@ export default {
           const connectionComponent = this.$refs.facebookConnection;
           if (connectionComponent) {
             connectionComponent.facebookSettingModal = true;
-            connectionComponent.verificationData = oauth_token || auth_code;
           }
         });
       }

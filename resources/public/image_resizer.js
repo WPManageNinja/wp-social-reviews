@@ -76,6 +76,13 @@ jQuery(document).ready(function($) {
                         });
                     }
 
+                    // The server lists every account photo on disk, so a cached page's placeholders are replaced too.
+                    (image_data_arrays.saved_avatars || []).forEach(function (account_id) {
+                        $(template_id).find(`.wpsr-ig-post-author-avatar[data-placeholder_account="${account_id}"]`)
+                            .attr('src', upload_url + '/instagram/' + account_id + '.' + image_format)
+                            .removeAttr('data-placeholder_account');
+                    });
+
                     if(image_data_arrays.images_data) {
                         $(template_id).find(`.wpsr-${platform_short}-post`).each(function (index) {
                             let self = $(this);
@@ -90,7 +97,11 @@ jQuery(document).ready(function($) {
                                     self.find(`.wpsr-${platform_short}-feed-video-preview`).removeClass("wpsr-animated-background");
                                     self.find(`.wpsr-${platform_short}-feed-image`).css('height', 'auto');
                                     self.find(`.wpsr-${platform_short}-feed-image`).removeClass("wpsr-hide");
-                                    self.find(`.wpsr-${platform_short}-post-img`).attr('src', image);
+                                    let wpsrPostImg = self.find(`.wpsr-${platform_short}-post-img`);
+                                    // A photo already showing its remote copy is not downloaded twice.
+                                    if (platform !== 'instagram' || !wpsrPostImg.attr('src') || wpsrPostImg.attr('src').includes('placeholder')) {
+                                        wpsrPostImg.attr('src', image);
+                                    }
                                     self.find(`.wpsr-${platform_short}-post-img`).addClass("wpsr-show");
                                     self.find(`.wpsr-${platform_short}-post-img`).removeClass("wpsr-hide");
                                     self.find(`.wpsr-${platform_short}-post-img`).removeClass("wpsr-animated-background");

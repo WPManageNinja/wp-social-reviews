@@ -79,11 +79,13 @@
                   <div class="wpsr-setting-left">
                     <h3 class="wpsr-setting-title">{{ $t('Optimize Images') }}</h3>
                     <p class="wpsr-setting-description">
-                      {{ $t('Enable this option to generate and optimized images in multiple sizes using your WordPress local storage for improved performance') }}{{ feedPlatform !== 'tiktok' && feedPlatform !== 'youtube' ? '' : '.' }}
-                      <span v-if="feedPlatform !== 'tiktok' && feedPlatform !== 'youtube'">
+                      {{ $t('Enable this option to generate and optimized images in multiple sizes using your WordPress local storage for improved performance') }}{{ feedPlatform === 'facebook_feed' ? '' : '.' }}
+                      <span v-if="feedPlatform === 'facebook_feed'">
                         {{ $t('and only the first image will display for') }}
-                        <span v-if="feedPlatform === 'facebook_feed'">{{ $t('multiple images.') }}</span>
-                        <span v-if="feedPlatform === 'instagram'">{{ $t('carousel posts.') }}</span>
+                        <span>{{ $t('multiple images.') }}</span>
+                      </span>
+                      <span v-if="feedPlatform === 'instagram'">
+                        {{ $t('Videos, carousel slides and photos not saved yet still load from Instagram. To show only locally saved images, set GDPR to Yes; videos and carousel posts then show a single image.') }}
                       </span>
                     </p>
                   </div>
@@ -115,10 +117,9 @@
                   <h3 class="wpsr-setting-title">{{ $t('Reset Local Images') }}</h3>
                   <p class="wpsr-setting-description">
                     {{ $t('This will clear all images associated with this platform') }}
-                    <span v-if="feedPlatform !== 'tiktok' && feedPlatform !== 'youtube'">
+                    <span v-if="feedPlatform === 'facebook_feed'">
                       {{ $t('and only the first image will display for') }}
-                      <span v-if="feedPlatform === 'facebook_feed'">{{ $t('multiple images.') }}</span>
-                      <span v-if="feedPlatform === 'instagram'">{{ $t('carousel posts.') }}</span>
+                      <span>{{ $t('multiple images.') }}</span>
                     </span>
                   </p>
                 </div>

@@ -3,7 +3,7 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: WP Social Ninja 4.5.1\n"
+"Project-Id-Version: WP Social Ninja 4.5.2\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/wp-social-"
 "reviews\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
@@ -11,16 +11,15 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-20 13:01+0000\n"
+"POT-Creation-Date: 2026-11-27 12:57+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: Loco https://localise.biz/\n"
 "X-Domain: wp-social-reviews\n"
-"\n"
 "Language: \n"
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;"
 
 #. Please retain the placeholders (%s, %d, etc.) and ensure they are correctly used in context.
-#: app/Services/Platforms/Feeds/Instagram/InstagramFeed.php:406
+#: app/Services/Platforms/Feeds/Instagram/InstagramFeed.php:410
 #, php-format
 msgid " API error: %s"
 msgstr ""
@@ -47,7 +46,7 @@ msgstr ""
 msgid " Reviews"
 msgstr ""
 
-#: app/Models/Post.php:216 app/Http/Controllers/TemplatesController.php:95
+#: app/Models/Post.php:216 app/Http/Controllers/TemplatesController.php:101
 msgid " Template"
 msgstr ""
 
@@ -104,28 +103,28 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. %d is the number of reviews.
-#: app/Http/Controllers/Platforms/Reviews/RecommendationsController.php:655
+#: app/Http/Controllers/Platforms/Reviews/RecommendationsController.php:686
 msgid "%d review has been marked as spam"
 msgid_plural "%d reviews have been marked as spam"
 msgstr[0] ""
 msgstr[1] ""
 
 #. %d is the number of reviews that were deleted
-#: app/Http/Controllers/Platforms/Reviews/RecommendationsController.php:548
+#: app/Http/Controllers/Platforms/Reviews/RecommendationsController.php:579
 msgid "%d review has been successfully deleted"
 msgid_plural "%d reviews have been successfully deleted"
 msgstr[0] ""
 msgstr[1] ""
 
 #. %d is the number of reviews that were duplicated
-#: app/Http/Controllers/Platforms/Reviews/RecommendationsController.php:360
+#: app/Http/Controllers/Platforms/Reviews/RecommendationsController.php:391
 msgid "%d review has been successfully duplicated"
 msgid_plural "%d reviews have been successfully duplicated"
 msgstr[0] ""
 msgstr[1] ""
 
 #. %d is the number of reviews.
-#: app/Http/Controllers/Platforms/Reviews/RecommendationsController.php:669
+#: app/Http/Controllers/Platforms/Reviews/RecommendationsController.php:700
 msgid "%d review has been unmarked as spam"
 msgid_plural "%d reviews have been unmarked as spam"
 msgstr[0] ""
@@ -140,14 +139,14 @@ msgid ""
 msgstr ""
 
 #. %d is the number of template that were deleted
-#: app/Http/Controllers/TemplatesController.php:262
+#: app/Http/Controllers/TemplatesController.php:268
 msgid "%d template has been successfully deleted"
 msgid_plural "%d templates have been successfully deleted"
 msgstr[0] ""
 msgstr[1] ""
 
 #. %d is the number of template that were duplicated
-#: app/Http/Controllers/TemplatesController.php:207
+#: app/Http/Controllers/TemplatesController.php:213
 msgid "%d template has been successfully duplicated"
 msgid_plural "%d templates have been successfully duplicated"
 msgstr[0] ""
@@ -181,7 +180,7 @@ msgstr[1] ""
 #: app/Modules/SystemTools/CronMonitor.php:174
 #: app/Hooks/Handlers/ShortcodeHandler.php:872
 #: app/Hooks/Handlers/ShortcodeHandler.php:876
-#: app/Hooks/Handlers/InstagramTemplateHandler.php:236
+#: app/Hooks/Handlers/InstagramTemplateHandler.php:260
 #: app/Services/Platforms/Feeds/Common/FeedFilters.php:272
 #: app/Views/public/reviews-templates/elements/review-date.php:5
 #: app/Views/public/feeds-templates/twitter/elements/tweet-time.php:14
@@ -222,7 +221,7 @@ msgid "5 min"
 msgstr ""
 
 #: app/Services/DashboardNotices.php:867
-#: app/Hooks/Handlers/AdminMenuHandler.php:682
+#: app/Hooks/Handlers/AdminMenuHandler.php:681
 msgid "9+ templates"
 msgstr ""
 
@@ -269,7 +268,7 @@ msgstr ""
 msgid "A more detailed template with additional information"
 msgstr ""
 
-#: app/Http/Controllers/Platforms/Reviews/RecommendationsController.php:239
+#: app/Http/Controllers/Platforms/Reviews/RecommendationsController.php:243
 msgid "A review cannot be created as a testimonial"
 msgstr ""
 
@@ -281,7 +280,7 @@ msgstr ""
 msgid "Access to all future Pro modules"
 msgstr ""
 
-#: app/Services/Platforms/Reviews/GoogleMyBusiness.php:804
+#: app/Services/Platforms/Reviews/GoogleMyBusiness.php:831
 msgid "Access token is invalid! Please reauthorize your account."
 msgstr ""
 
@@ -345,7 +344,7 @@ msgid ""
 "social media marketing."
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:505
+#: app/Hooks/Handlers/AdminMenuHandler.php:504
 msgid ""
 "Add Tripadvisor reviews any where on your website to improve your brand’s "
 "social media marketing."
@@ -395,19 +394,19 @@ msgid "AI-powered review summaries"
 msgstr ""
 
 #: app/Services/Onboarding/OnboardingService.php:871
-#: app/Hooks/Handlers/AdminMenuHandler.php:441
+#: app/Hooks/Handlers/AdminMenuHandler.php:440
 #: app/Services/Platforms/Reviews/Airbnb.php:84
 #: app/Services/Platforms/Reviews/Helper.php:683
 msgid "Airbnb"
 msgstr ""
 
 #: app/Services/DashboardNotices.php:769
-#: app/Hooks/Handlers/AdminMenuHandler.php:457
+#: app/Hooks/Handlers/AdminMenuHandler.php:456
 msgid "Airbnb Reviews"
 msgstr ""
 
 #: app/Services/DashboardNotices.php:878
-#: app/Hooks/Handlers/AdminMenuHandler.php:697
+#: app/Hooks/Handlers/AdminMenuHandler.php:696
 msgid "Ajax Load More Pagination"
 msgstr ""
 
@@ -440,13 +439,13 @@ msgid "Algeria"
 msgstr ""
 
 #: app/Services/Onboarding/OnboardingService.php:875
-#: app/Hooks/Handlers/AdminMenuHandler.php:537
+#: app/Hooks/Handlers/AdminMenuHandler.php:536
 #: app/Services/Platforms/Reviews/Helper.php:687
 msgid "AliExpress"
 msgstr ""
 
 #: app/Services/DashboardNotices.php:805
-#: app/Hooks/Handlers/AdminMenuHandler.php:551
+#: app/Hooks/Handlers/AdminMenuHandler.php:550
 msgid "AliExpress Reviews"
 msgstr ""
 
@@ -478,13 +477,13 @@ msgid "All premium templates"
 msgstr ""
 
 #: app/Services/Onboarding/OnboardingService.php:874
-#: app/Hooks/Handlers/AdminMenuHandler.php:513
+#: app/Hooks/Handlers/AdminMenuHandler.php:512
 #: app/Services/Platforms/Reviews/Helper.php:686
 msgid "Amazon"
 msgstr ""
 
 #: app/Services/DashboardNotices.php:796
-#: app/Hooks/Handlers/AdminMenuHandler.php:528
+#: app/Hooks/Handlers/AdminMenuHandler.php:527
 msgid "Amazon Reviews"
 msgstr ""
 
@@ -666,9 +665,9 @@ msgstr ""
 msgid "Authentication completed successfully."
 msgstr ""
 
-#: app/Services/Platforms/Feeds/BaseFeed.php:65
-#: app/Services/Platforms/Feeds/BaseFeed.php:75
-#: app/Services/Platforms/Feeds/BaseFeed.php:88
+#: app/Services/Platforms/Feeds/BaseFeed.php:66
+#: app/Services/Platforms/Feeds/BaseFeed.php:76
+#: app/Services/Platforms/Feeds/BaseFeed.php:89
 #: app/Services/Platforms/Reviews/BaseReview.php:64
 #: app/Services/Platforms/Reviews/BaseReview.php:74
 #: app/Services/Platforms/Reviews/BaseReview.php:87
@@ -702,7 +701,7 @@ msgid "Automatic syncing with your latest videos"
 msgstr ""
 
 #: app/Services/DashboardNotices.php:877
-#: app/Hooks/Handlers/AdminMenuHandler.php:691
+#: app/Hooks/Handlers/AdminMenuHandler.php:690
 msgid "Automatically syncing reviews"
 msgstr ""
 
@@ -711,7 +710,7 @@ msgstr ""
 msgid "Available"
 msgstr ""
 
-#: app/Services/Platforms/Chats/Helper.php:229
+#: app/Services/Platforms/Chats/Helper.php:247
 msgid "Available on backorder"
 msgstr ""
 
@@ -869,13 +868,13 @@ msgid "Bonaire, Saint Eustatius and Saba"
 msgstr ""
 
 #: app/Services/Onboarding/OnboardingService.php:876
-#: app/Hooks/Handlers/AdminMenuHandler.php:560
+#: app/Hooks/Handlers/AdminMenuHandler.php:559
 #: app/Services/Platforms/Reviews/Helper.php:688
 msgid "Booking.com"
 msgstr ""
 
 #: app/Services/DashboardNotices.php:814
-#: app/Hooks/Handlers/AdminMenuHandler.php:574
+#: app/Hooks/Handlers/AdminMenuHandler.php:573
 msgid "Booking.com Reviews"
 msgstr ""
 
@@ -1089,7 +1088,7 @@ msgstr ""
 msgid "Business Reviews"
 msgstr ""
 
-#: app/Http/Controllers/Platforms/Reviews/ConfigsController.php:177
+#: app/Http/Controllers/Platforms/Reviews/ConfigsController.php:178
 msgid "Business search is not available for this platform."
 msgstr ""
 
@@ -1102,14 +1101,14 @@ msgid "Button Background Color"
 msgstr ""
 
 #: app/Services/Platforms/Feeds/Twitter/TwitterFeed.php:560
-#: app/Services/Platforms/Feeds/Instagram/InstagramFeed.php:1083
-#: app/Services/Platforms/Feeds/Youtube/YoutubeFeed.php:1182
-#: app/Services/Platforms/Feeds/Facebook/FacebookFeed.php:1257
+#: app/Services/Platforms/Feeds/Instagram/InstagramFeed.php:1099
+#: app/Services/Platforms/Feeds/Youtube/YoutubeFeed.php:1203
+#: app/Services/Platforms/Feeds/Facebook/FacebookFeed.php:1263
 msgid "Cache cleared successfully!"
 msgstr ""
 
 #: app/Services/DashboardNotices.php:872
-#: app/Hooks/Handlers/AdminMenuHandler.php:695
+#: app/Hooks/Handlers/AdminMenuHandler.php:694
 msgid "Call to Action button"
 msgstr ""
 
@@ -1127,7 +1126,7 @@ msgstr ""
 msgid "Can't fetch reviews due to slow network, please try again"
 msgstr ""
 
-#: app/Services/Platforms/Feeds/Youtube/YoutubeFeed.php:852
+#: app/Services/Platforms/Feeds/Youtube/YoutubeFeed.php:873
 msgid "Can't find any videos to the channel!!"
 msgstr ""
 
@@ -1170,7 +1169,7 @@ msgid "Carousel layout for X (Twitter) feed"
 msgstr ""
 
 #. %d is the number of reviews the category was assigned to
-#: app/Http/Controllers/Platforms/Reviews/RecommendationsController.php:800
+#: app/Http/Controllers/Platforms/Reviews/RecommendationsController.php:831
 msgid "Category assigned to %d review"
 msgid_plural "Category assigned to %d reviews"
 msgstr[0] ""
@@ -1189,7 +1188,7 @@ msgid "Category name is required"
 msgstr ""
 
 #. %d is the number of reviews the category was removed from
-#: app/Http/Controllers/Platforms/Reviews/RecommendationsController.php:812
+#: app/Http/Controllers/Platforms/Reviews/RecommendationsController.php:843
 msgid "Category removed from %d review"
 msgid_plural "Category removed from %d reviews"
 msgstr[0] ""
@@ -1220,7 +1219,7 @@ msgstr ""
 msgid "Channel Feed"
 msgstr ""
 
-#: app/Services/Platforms/Feeds/Youtube/YoutubeFeed.php:878
+#: app/Services/Platforms/Feeds/Youtube/YoutubeFeed.php:899
 msgid ""
 "Channel identifier cannot be empty. Please enter a valid Channel ID, "
 "Username, or Handle"
@@ -1316,7 +1315,7 @@ msgstr ""
 msgid "Clean X (Twitter) feed template"
 msgstr ""
 
-#: app/Http/Controllers/Platforms/Reviews/ConfigsController.php:260
+#: app/Http/Controllers/Platforms/Reviews/ConfigsController.php:278
 msgid "Clear Configurations"
 msgstr ""
 
@@ -1389,7 +1388,7 @@ msgid "Combine multiple hashtags in one feed"
 msgstr ""
 
 #: app/Services/DashboardNotices.php:873
-#: app/Hooks/Handlers/AdminMenuHandler.php:684
+#: app/Hooks/Handlers/AdminMenuHandler.php:683
 msgid "Combine multiple platform"
 msgstr ""
 
@@ -1412,7 +1411,7 @@ msgid "Configuration Modal"
 msgstr ""
 
 #: app/Services/DashboardNotices.php:870
-#: app/Hooks/Handlers/AdminMenuHandler.php:683
+#: app/Hooks/Handlers/AdminMenuHandler.php:682
 msgid "Connect multiple businesses"
 msgstr ""
 
@@ -1428,7 +1427,7 @@ msgstr ""
 msgid "Connect with %s"
 msgstr ""
 
-#: app/Services/Platforms/Chats/SocialChat.php:140
+#: app/Services/Platforms/Chats/SocialChat.php:136
 msgid "Connect Your WhatsApp Number:"
 msgstr ""
 
@@ -1487,7 +1486,7 @@ msgstr ""
 msgid "Count Color"
 msgstr ""
 
-#: app/Services/Widgets/Helper.php:30
+#: app/Services/Widgets/Helper.php:31
 msgid "Create a template first"
 msgstr ""
 
@@ -1515,19 +1514,25 @@ msgstr ""
 msgid "cURL"
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:654
+#: app/Hooks/Handlers/AdminMenuHandler.php:653
 #: app/Services/Platforms/Reviews/ReviewsTrait.php:18
 #: app/Services/Platforms/Reviews/Helper.php:352
 #: app/Services/Platforms/Reviews/Helper.php:693
-#: app/Http/Controllers/Platforms/Reviews/RecommendationsController.php:107
+#: app/Http/Controllers/Platforms/Reviews/RecommendationsController.php:111
 msgid "Custom"
 msgstr ""
 
-#: app/Http/Controllers/Platforms/AddonController.php:58
+#: app/Http/Controllers/Platforms/AddonController.php:64
 msgid "Custom Feed for TikTok"
 msgstr ""
 
-#: app/Http/Controllers/Platforms/AddonController.php:49
+#: app/Http/Controllers/Platforms/AddonController.php:50
+msgid ""
+"Custom Feed for TikTok could not be installed or activated. Please install "
+"it from the Plugins page."
+msgstr ""
+
+#: app/Http/Controllers/Platforms/AddonController.php:55
 msgid "Custom Feed for TikTok Plugin activated successfully"
 msgstr ""
 
@@ -1540,7 +1545,7 @@ msgid "Custom review layouts and grid controls"
 msgstr ""
 
 #: app/Services/DashboardNotices.php:841
-#: app/Hooks/Handlers/AdminMenuHandler.php:668
+#: app/Hooks/Handlers/AdminMenuHandler.php:667
 msgid "Custom Reviews"
 msgstr ""
 
@@ -1600,7 +1605,7 @@ msgstr ""
 msgid "Decide the type of content you want to display."
 msgstr ""
 
-#: app/Http/Controllers/ShoppablesController.php:98
+#: app/Http/Controllers/ShoppablesController.php:107
 msgid "Deleted Successfully."
 msgstr ""
 
@@ -1678,7 +1683,7 @@ msgid "Display Airbnb property reviews"
 msgstr ""
 
 #: app/Services/DashboardNotices.php:771
-#: app/Hooks/Handlers/AdminMenuHandler.php:458
+#: app/Hooks/Handlers/AdminMenuHandler.php:457
 msgid ""
 "Display Airbnb reviews & engage with your customers post purchasing to hook "
 "your site visitors instantly."
@@ -1761,7 +1766,7 @@ msgid "Display WooCommerce product reviews"
 msgstr ""
 
 #: app/Services/DashboardNotices.php:780
-#: app/Hooks/Handlers/AdminMenuHandler.php:482
+#: app/Hooks/Handlers/AdminMenuHandler.php:481
 msgid ""
 "Display Yelp reviews on your website & take on board your potential "
 "customers to kickstart your business."
@@ -1889,73 +1894,73 @@ msgstr ""
 msgid "Engaging Facebook Video Feeds"
 msgstr ""
 
-#: app/Services/Platforms/Chats/SocialChat.php:144
-#: app/Services/Platforms/Chats/SocialChat.php:229
-#: app/Services/Platforms/Chats/SocialChat.php:242
-#: app/Services/Platforms/Chats/SocialChat.php:315
+#: app/Services/Platforms/Chats/SocialChat.php:140
+#: app/Services/Platforms/Chats/SocialChat.php:225
+#: app/Services/Platforms/Chats/SocialChat.php:238
+#: app/Services/Platforms/Chats/SocialChat.php:311
 msgid ""
 "Enter your country code(in our example +88 and then enter your number(in our "
 "example +8801860000000))"
 msgstr ""
 
-#: app/Services/Platforms/Chats/SocialChat.php:251
+#: app/Services/Platforms/Chats/SocialChat.php:247
 msgid "Enter Your Email Address:"
 msgstr ""
 
-#: app/Services/Platforms/Chats/SocialChat.php:125
+#: app/Services/Platforms/Chats/SocialChat.php:121
 msgid "Enter Your Facebook ID/Username or Link:"
 msgstr ""
 
-#: app/Services/Platforms/Chats/SocialChat.php:164
-#: app/Services/Platforms/Chats/SocialChat.php:176
+#: app/Services/Platforms/Chats/SocialChat.php:160
+#: app/Services/Platforms/Chats/SocialChat.php:172
 msgid "Enter Your Instagram Username or Link:"
 msgstr ""
 
-#: app/Services/Platforms/Chats/SocialChat.php:275
+#: app/Services/Platforms/Chats/SocialChat.php:271
 msgid "Enter Your Line ID or Link:"
 msgstr ""
 
-#: app/Services/Platforms/Chats/SocialChat.php:299
+#: app/Services/Platforms/Chats/SocialChat.php:295
 msgid "Enter Your Linkedin Username or Link:"
 msgstr ""
 
-#: app/Services/Platforms/Chats/SocialChat.php:212
+#: app/Services/Platforms/Chats/SocialChat.php:208
 msgid "Enter Your Microsoft Team URL:"
 msgstr ""
 
-#: app/Services/Platforms/Chats/SocialChat.php:143
-#: app/Services/Platforms/Chats/SocialChat.php:228
-#: app/Services/Platforms/Chats/SocialChat.php:241
-#: app/Services/Platforms/Chats/SocialChat.php:314
+#: app/Services/Platforms/Chats/SocialChat.php:139
+#: app/Services/Platforms/Chats/SocialChat.php:224
+#: app/Services/Platforms/Chats/SocialChat.php:237
+#: app/Services/Platforms/Chats/SocialChat.php:310
 msgid "Enter your number with country code"
 msgstr ""
 
-#: app/Services/Platforms/Chats/SocialChat.php:225
-#: app/Services/Platforms/Chats/SocialChat.php:238
+#: app/Services/Platforms/Chats/SocialChat.php:221
+#: app/Services/Platforms/Chats/SocialChat.php:234
 msgid "Enter Your Phone Number:"
 msgstr ""
 
-#: app/Services/Platforms/Chats/SocialChat.php:200
+#: app/Services/Platforms/Chats/SocialChat.php:196
 msgid "Enter Your Slack Username or Link:"
 msgstr ""
 
-#: app/Services/Platforms/Chats/SocialChat.php:287
+#: app/Services/Platforms/Chats/SocialChat.php:283
 msgid "Enter Your Snapchat Username:"
 msgstr ""
 
-#: app/Services/Platforms/Chats/SocialChat.php:151
+#: app/Services/Platforms/Chats/SocialChat.php:147
 msgid "Enter Your Telegram Username or Link:"
 msgstr ""
 
-#: app/Services/Platforms/Chats/SocialChat.php:188
+#: app/Services/Platforms/Chats/SocialChat.php:184
 msgid "Enter Your Twitter Username or Link:"
 msgstr ""
 
-#: app/Services/Platforms/Chats/SocialChat.php:311
+#: app/Services/Platforms/Chats/SocialChat.php:307
 msgid "Enter Your Viber Mobile Number:"
 msgstr ""
 
-#: app/Services/Platforms/Chats/SocialChat.php:263
+#: app/Services/Platforms/Chats/SocialChat.php:259
 msgid "Enter Your WeChat UserID:"
 msgstr ""
 
@@ -1977,7 +1982,7 @@ msgstr ""
 msgid "Error connecting to %s:"
 msgstr ""
 
-#: app/Services/Platforms/Feeds/Instagram/InstagramFeed.php:401
+#: app/Services/Platforms/Feeds/Instagram/InstagramFeed.php:405
 msgid "Error connecting to instagram"
 msgstr ""
 
@@ -2017,7 +2022,7 @@ msgid "Error: Something went wrong. Please try again"
 msgstr ""
 
 #. Please retain the placeholders (%s, %d, etc.) and ensure they are correctly used in context.
-#: app/Services/Platforms/Feeds/Instagram/InstagramFeed.php:772
+#: app/Services/Platforms/Feeds/Instagram/InstagramFeed.php:776
 #, php-format
 msgid "Error: There is no connected account for the user %s."
 msgstr ""
@@ -2066,8 +2071,8 @@ msgstr ""
 msgid "Every 3 Day"
 msgstr ""
 
-#: app/Services/Helper.php:435 app/Services/Helper.php:463
-#: app/Services/Helper.php:511
+#: app/Services/Helper.php:472 app/Services/Helper.php:500
+#: app/Services/Helper.php:548
 msgid "Everywhere"
 msgstr ""
 
@@ -2092,7 +2097,7 @@ msgid "Export import reviews, chats and templates"
 msgstr ""
 
 #: app/Services/DashboardNotices.php:874
-#: app/Hooks/Handlers/AdminMenuHandler.php:690
+#: app/Hooks/Handlers/AdminMenuHandler.php:689
 msgid "Extensive Style Option"
 msgstr ""
 
@@ -2120,7 +2125,7 @@ msgstr ""
 msgid "Facebook Feed"
 msgstr ""
 
-#: app/Models/Post.php:210 app/Http/Controllers/TemplatesController.php:99
+#: app/Models/Post.php:210 app/Http/Controllers/TemplatesController.php:105
 msgid "Facebook Feed Template"
 msgstr ""
 
@@ -2138,8 +2143,8 @@ msgstr ""
 
 #: app/Services/DashboardNotices.php:823
 #: app/Services/Onboarding/OnboardingService.php:870
-#: app/Hooks/Handlers/AdminMenuHandler.php:583
-#: app/Hooks/Handlers/AdminMenuHandler.php:599
+#: app/Hooks/Handlers/AdminMenuHandler.php:582
+#: app/Hooks/Handlers/AdminMenuHandler.php:598
 msgid "Facebook Reviews"
 msgstr ""
 
@@ -2155,7 +2160,7 @@ msgstr ""
 msgid "Failed to skip onboarding"
 msgstr ""
 
-#: app/Http/Controllers/TemplatesController.php:303
+#: app/Http/Controllers/TemplatesController.php:309
 msgid "Failed to update title"
 msgstr ""
 
@@ -2193,27 +2198,27 @@ msgid "Feeds"
 msgstr ""
 
 #: app/Services/DashboardNotices.php:816
-#: app/Hooks/Handlers/AdminMenuHandler.php:575
+#: app/Hooks/Handlers/AdminMenuHandler.php:574
 msgid ""
 "Fetch & display your Booking.com reviews to connect with your audiences "
 "without wasting any time."
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:646
+#: app/Hooks/Handlers/AdminMenuHandler.php:645
 msgid ""
 "Fetch & display your FluentCart reviews to connect with your audiences "
 "without wasting any time."
 msgstr ""
 
 #: app/Services/DashboardNotices.php:834
-#: app/Hooks/Handlers/AdminMenuHandler.php:623
+#: app/Hooks/Handlers/AdminMenuHandler.php:622
 msgid ""
 "Fetch & display your WooCommerce reviews to connect with your audiences "
 "without wasting any time."
 msgstr ""
 
 #: app/Services/DashboardNotices.php:798
-#: app/Hooks/Handlers/AdminMenuHandler.php:529
+#: app/Hooks/Handlers/AdminMenuHandler.php:528
 msgid ""
 "Fetch & exhibit Amazon reviews on your website & reach out to larger "
 "audiences for better brand exposure."
@@ -2242,7 +2247,7 @@ msgid "Filter and select specific albums"
 msgstr ""
 
 #: app/Services/DashboardNotices.php:868
-#: app/Hooks/Handlers/AdminMenuHandler.php:688
+#: app/Hooks/Handlers/AdminMenuHandler.php:687
 msgid "Filter by minimum rating"
 msgstr ""
 
@@ -2262,14 +2267,14 @@ msgstr ""
 msgid "Finland"
 msgstr ""
 
-#: app/Services/Platforms/Chats/SocialChat.php:328
+#: app/Services/Platforms/Chats/SocialChat.php:324
 msgid ""
 "Fluent Form shortcode will only display on your site's preview/live "
 "pages/posts not while you're in editing mode in the WordPress Editor."
 msgstr ""
 
 #: app/Services/Platforms/Reviews/Helper.php:691
-#: app/Http/Controllers/Platforms/AddonController.php:69
+#: app/Http/Controllers/Platforms/AddonController.php:75
 msgid "Fluent Forms"
 msgstr ""
 
@@ -2277,23 +2282,23 @@ msgstr ""
 msgid "Fluent Forms has been installed and activated"
 msgstr ""
 
-#: app/Http/Controllers/TemplatesController.php:107
+#: app/Http/Controllers/TemplatesController.php:113
 msgid "Fluent Forms Reviews Template"
 msgstr ""
 
-#: app/Hooks/Handlers/YoutubeTemplateHandler.php:185
+#: app/Hooks/Handlers/YoutubeTemplateHandler.php:190
 #: tests/lint/fixtures/public-template-visibility/fixed/app/Hooks/Handlers/YoutubeTemplateHandler.php:74
 #: tests/lint/fixtures/ajax-guard-order/fixed/app/Hooks/Handlers/YoutubeTemplateHandler.php:74
 msgid "Fluent Player is not available for this feed."
 msgstr ""
 
 #: app/Services/Onboarding/OnboardingService.php:878
-#: app/Hooks/Handlers/AdminMenuHandler.php:631
+#: app/Hooks/Handlers/AdminMenuHandler.php:630
 #: app/Services/Platforms/Reviews/Helper.php:690
 msgid "FluentCart"
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:645
+#: app/Hooks/Handlers/AdminMenuHandler.php:644
 msgid "FluentCart Reviews"
 msgstr ""
 
@@ -2323,27 +2328,27 @@ msgstr ""
 msgid "Follow Button Typography"
 msgstr ""
 
-#: app/Hooks/Handlers/InstagramTemplateHandler.php:159
+#: app/Hooks/Handlers/InstagramTemplateHandler.php:183
 #: app/Services/Platforms/Feeds/Config.php:382
 msgid "Follow on Instagram"
 msgstr ""
 
-#: app/Services/Platforms/Chats/SocialChat.php:129
+#: app/Services/Platforms/Chats/SocialChat.php:125
 msgid ""
 "Follow these any URL format example(https://messenger.com/t/myusername or "
 "https://m.me/myusername or username)"
 msgstr ""
 
-#: app/Services/Platforms/Chats/SocialChat.php:155
+#: app/Services/Platforms/Chats/SocialChat.php:151
 msgid "Follow this URL format example(https://t.me/myusername or username)"
 msgstr ""
 
 #: app/Services/TranslationString.php:21
-#: app/Hooks/Handlers/InstagramTemplateHandler.php:198
+#: app/Hooks/Handlers/InstagramTemplateHandler.php:222
 msgid "Followers"
 msgstr ""
 
-#: app/Views/public/feeds-templates/facebook/header.php:103
+#: app/Views/public/feeds-templates/facebook/header.php:102
 msgid "followers"
 msgstr ""
 
@@ -2532,11 +2537,11 @@ msgstr ""
 msgid "Google"
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:423
+#: app/Hooks/Handlers/AdminMenuHandler.php:422
 msgid "Google Business Profile"
 msgstr ""
 
-#: app/Models/Post.php:208 app/Http/Controllers/TemplatesController.php:97
+#: app/Models/Post.php:208 app/Http/Controllers/TemplatesController.php:103
 msgid "Google Business Profile Template"
 msgstr ""
 
@@ -2573,7 +2578,7 @@ msgid ""
 "Grid layout showing YouTube video title, views, and description preview."
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:681
+#: app/Hooks/Handlers/AdminMenuHandler.php:680
 msgid "Grid/Slider/Masonry/Badge layout variation"
 msgstr ""
 
@@ -2757,7 +2762,7 @@ msgstr ""
 msgid "HTTP Error: Unable to connect to the %s API."
 msgstr ""
 
-#: app/Services/Platforms/Chats/SocialChat.php:278
+#: app/Services/Platforms/Chats/SocialChat.php:274
 msgid "https://line.me/ti/p/1c-sbrtyui"
 msgstr ""
 
@@ -2817,7 +2822,7 @@ msgstr ""
 msgid "Image editor (GD or Imagick)"
 msgstr ""
 
-#: app/Services/Platforms/ReviewImageOptimizationHandler.php:61
+#: app/Services/Platforms/ReviewImageOptimizationHandler.php:63
 #: app/Services/Platforms/ImageOptimizationHandler.php:70
 msgid "Image optimization is turned off."
 msgstr ""
@@ -2832,12 +2837,12 @@ msgstr ""
 msgid "in %s"
 msgstr ""
 
-#: app/Services/Platforms/Chats/Helper.php:230
+#: app/Services/Platforms/Chats/Helper.php:248
 msgid "In stock"
 msgstr ""
 
 #: app/Services/DashboardNotices.php:869
-#: app/Hooks/Handlers/AdminMenuHandler.php:694
+#: app/Hooks/Handlers/AdminMenuHandler.php:693
 msgid "In-depth header settings"
 msgstr ""
 
@@ -2846,7 +2851,7 @@ msgid "Include or exclude specific reviews with ease"
 msgstr ""
 
 #: app/Services/DashboardNotices.php:620 app/Services/DashboardNotices.php:871
-#: app/Hooks/Handlers/AdminMenuHandler.php:689
+#: app/Hooks/Handlers/AdminMenuHandler.php:688
 msgid "Include/exclude specific reviews"
 msgstr ""
 
@@ -2859,12 +2864,12 @@ msgid "Indonesia"
 msgstr ""
 
 #: app/Services/Onboarding/OnboardingService.php:879
-#: app/Services/Platforms/Feeds/Instagram/InstagramFeed.php:165
+#: app/Services/Platforms/Feeds/Instagram/InstagramFeed.php:169
 #: app/Views/public/feeds-templates/instagram/elements/icon.php:3
 msgid "Instagram"
 msgstr ""
 
-#: app/Services/Platforms/Feeds/Instagram/InstagramFeed.php:1049
+#: app/Services/Platforms/Feeds/Instagram/InstagramFeed.php:1065
 msgid "Instagram access token could not be renewed."
 msgstr ""
 
@@ -2877,18 +2882,18 @@ msgstr ""
 msgid "Instagram Feeds"
 msgstr ""
 
-#: app/Services/Platforms/Feeds/Instagram/InstagramFeed.php:587
+#: app/Services/Platforms/Feeds/Instagram/InstagramFeed.php:591
 msgid ""
 "Instagram feeds are not being displayed due to the \"optimize images\" "
 "option being disabled. If the GDPR settings are set to \"Yes,\" it is "
 "necessary to enable the optimize images option."
 msgstr ""
 
-#: app/Services/Platforms/Feeds/Instagram/InstagramFeed.php:684
+#: app/Services/Platforms/Feeds/Instagram/InstagramFeed.php:688
 msgid "Instagram Settings Updated successfully"
 msgstr ""
 
-#: app/Services/Platforms/Feeds/Instagram/InstagramFeed.php:439
+#: app/Services/Platforms/Feeds/Instagram/InstagramFeed.php:443
 msgid "Instagram Successfully Connected!"
 msgstr ""
 
@@ -2908,8 +2913,8 @@ msgstr ""
 msgid "interested"
 msgstr ""
 
-#: app/Http/Controllers/Platforms/Reviews/RecommendationsController.php:647
-#: app/Http/Controllers/Platforms/Reviews/RecommendationsController.php:741
+#: app/Http/Controllers/Platforms/Reviews/RecommendationsController.php:678
+#: app/Http/Controllers/Platforms/Reviews/RecommendationsController.php:772
 msgid "Invalid action value"
 msgstr ""
 
@@ -2937,22 +2942,30 @@ msgstr ""
 msgid "Invalid auth verifier."
 msgstr ""
 
-#: app/Services/Platforms/Feeds/Youtube/YoutubeFeed.php:898
+#: app/Services/Platforms/Feeds/Youtube/YoutubeFeed.php:919
 msgid ""
 "Invalid Channel ID format. YouTube Channel IDs start with \"UC\" followed by "
 "22 characters."
 msgstr ""
 
-#: app/Services/Platforms/Feeds/Youtube/YoutubeFeed.php:911
+#: app/Services/Platforms/Feeds/Youtube/YoutubeFeed.php:932
 msgid ""
 "Invalid channel identifier. Please enter a valid Channel ID, Username, or "
 "Handle"
+msgstr ""
+
+#: app/Hooks/Handlers/YoutubeTemplateHandler.php:122
+msgid "Invalid feed."
 msgstr ""
 
 #: app/Hooks/Handlers/ShortcodeHandler.php:1396
 #: tests/lint/fixtures/public-template-visibility/fixed/app/Hooks/Handlers/ShortcodeHandler.php:103
 #: tests/lint/fixtures/ajax-guard-order/fixed/app/Hooks/Handlers/ShortcodeHandler.php:9
 msgid "Invalid nonce."
+msgstr ""
+
+#: app/Http/Controllers/Platforms/Reviews/ConfigsController.php:224
+msgid "Invalid platform or source."
 msgstr ""
 
 #: app/Http/Controllers/SettingsController.php:98
@@ -2965,16 +2978,16 @@ msgstr ""
 msgid "Invalid return URL."
 msgstr ""
 
-#: app/Http/Controllers/Platforms/Reviews/RecommendationsController.php:584
+#: app/Http/Controllers/Platforms/Reviews/RecommendationsController.php:615
 msgid "Invalid status value"
 msgstr ""
 
-#: app/Services/Platforms/ReviewImageOptimizationHandler.php:54
+#: app/Services/Platforms/ReviewImageOptimizationHandler.php:56
 #: app/Services/Platforms/ImageOptimizationHandler.php:62
 #: app/Hooks/Handlers/FacebookFeedTemplateHandler.php:276
 #: app/Hooks/Handlers/ShortcodeHandler.php:1415
-#: app/Hooks/Handlers/YoutubeTemplateHandler.php:124
-#: app/Hooks/Handlers/YoutubeTemplateHandler.php:169
+#: app/Hooks/Handlers/YoutubeTemplateHandler.php:129
+#: app/Hooks/Handlers/YoutubeTemplateHandler.php:174
 #: tests/lint/fixtures/public-template-visibility/fixed/app/Hooks/Handlers/ShortcodeHandler.php:118
 #: tests/lint/fixtures/public-template-visibility/fixed/app/Hooks/Handlers/YoutubeTemplateHandler.php:18
 #: tests/lint/fixtures/public-template-visibility/fixed/app/Hooks/Handlers/YoutubeTemplateHandler.php:57
@@ -2990,7 +3003,7 @@ msgstr ""
 msgid "Invalid URL format. Please provide a valid URL."
 msgstr ""
 
-#: app/Services/Platforms/Feeds/Youtube/YoutubeFeed.php:887
+#: app/Services/Platforms/Feeds/Youtube/YoutubeFeed.php:908
 msgid ""
 "Invalid YouTube handle format. Handles should be 3-30 characters and contain "
 "only letters, numbers, underscores, and periods."
@@ -3058,7 +3071,7 @@ msgstr ""
 msgid "Jersey"
 msgstr ""
 
-#: app/Services/Platforms/Chats/SocialChat.php:254
+#: app/Services/Platforms/Chats/SocialChat.php:250
 msgid "jhon@example.com"
 msgstr ""
 
@@ -3179,7 +3192,7 @@ msgid "Likes"
 msgstr ""
 
 #: app/Hooks/Handlers/ShortcodeHandler.php:1271
-#: app/Views/public/feeds-templates/facebook/header.php:93
+#: app/Views/public/feeds-templates/facebook/header.php:92
 msgid "likes"
 msgstr ""
 
@@ -3216,8 +3229,8 @@ msgstr ""
 msgid "Line Height"
 msgstr ""
 
-#: app/Services/Platforms/Chats/Helper.php:366
-#: app/Services/Platforms/Chats/Helper.php:378
+#: app/Services/Platforms/Chats/Helper.php:384
+#: app/Services/Platforms/Chats/Helper.php:396
 msgid "Link"
 msgstr ""
 
@@ -3379,7 +3392,7 @@ msgid "Manage Translation Settings"
 msgstr ""
 
 #: app/Services/DashboardNotices.php:880
-#: app/Hooks/Handlers/AdminMenuHandler.php:692
+#: app/Hooks/Handlers/AdminMenuHandler.php:691
 msgid "Manually syncing reviews"
 msgstr ""
 
@@ -3493,9 +3506,9 @@ msgstr ""
 
 #: app/Http/Controllers/Platforms/Feeds/ConfigsController.php:44
 #: app/Http/Controllers/Platforms/Feeds/ConfigsController.php:69
-#: app/Http/Controllers/Platforms/Reviews/ConfigsController.php:82
-#: app/Http/Controllers/Platforms/Reviews/ConfigsController.php:109
-#: app/Http/Controllers/Platforms/Reviews/ConfigsController.php:170
+#: app/Http/Controllers/Platforms/Reviews/ConfigsController.php:83
+#: app/Http/Controllers/Platforms/Reviews/ConfigsController.php:110
+#: app/Http/Controllers/Platforms/Reviews/ConfigsController.php:171
 msgid "Missing platform data."
 msgstr ""
 
@@ -3552,7 +3565,7 @@ msgstr ""
 msgid "Montserrat"
 msgstr ""
 
-#: app/Services/Helper.php:773
+#: app/Services/Helper.php:824
 #: app/Services/Platforms/PlatformErrorManager.php:428
 msgid "More Information"
 msgstr ""
@@ -3565,7 +3578,7 @@ msgstr ""
 msgid "Mozambique"
 msgstr ""
 
-#: app/Services/Platforms/Chats/SocialChat.php:215
+#: app/Services/Platforms/Chats/SocialChat.php:211
 msgid "msteams:/l/chat/0/0?users=email@example.com"
 msgstr ""
 
@@ -3581,7 +3594,7 @@ msgstr ""
 msgid "Multiple modern layout styles"
 msgstr ""
 
-#: app/Services/Platforms/Chats/SocialChat.php:302
+#: app/Services/Platforms/Chats/SocialChat.php:298
 msgid "my-name-678c678d"
 msgstr ""
 
@@ -3593,17 +3606,17 @@ msgstr ""
 msgid "MySQL version"
 msgstr ""
 
-#: app/Services/Platforms/Chats/SocialChat.php:191
+#: app/Services/Platforms/Chats/SocialChat.php:187
 msgid "MyTwitterHandle/Username"
 msgstr ""
 
-#: app/Services/Platforms/Chats/SocialChat.php:154
-#: app/Services/Platforms/Chats/SocialChat.php:167
-#: app/Services/Platforms/Chats/SocialChat.php:179
+#: app/Services/Platforms/Chats/SocialChat.php:150
+#: app/Services/Platforms/Chats/SocialChat.php:163
+#: app/Services/Platforms/Chats/SocialChat.php:175
 msgid "MyUsername"
 msgstr ""
 
-#: app/Services/Platforms/Chats/SocialChat.php:290
+#: app/Services/Platforms/Chats/SocialChat.php:286
 msgid "myusername"
 msgstr ""
 
@@ -3683,12 +3696,12 @@ msgstr ""
 
 #: app/Http/Controllers/Platforms/Feeds/ConfigsController.php:51
 #: app/Http/Controllers/Platforms/Feeds/ConfigsController.php:76
-#: app/Http/Controllers/Platforms/Reviews/ConfigsController.php:91
-#: app/Http/Controllers/Platforms/Reviews/ConfigsController.php:116
+#: app/Http/Controllers/Platforms/Reviews/ConfigsController.php:92
+#: app/Http/Controllers/Platforms/Reviews/ConfigsController.php:117
 msgid "No authentication handler is registered for this platform."
 msgstr ""
 
-#: app/Services/Platforms/Feeds/CacheHandler.php:162
+#: app/Services/Platforms/Feeds/CacheHandler.php:179
 msgid "No connected accounts found for this template."
 msgstr ""
 
@@ -3704,7 +3717,7 @@ msgstr ""
 msgid "No limit"
 msgstr ""
 
-#: app/Http/Controllers/Platforms/Reviews/RecommendationsController.php:771
+#: app/Http/Controllers/Platforms/Reviews/RecommendationsController.php:802
 msgid "No matching reviews were found for this action"
 msgstr ""
 
@@ -3730,11 +3743,11 @@ msgstr ""
 msgid "No reviews match this filter."
 msgstr ""
 
-#: app/Http/Controllers/Platforms/Reviews/RecommendationsController.php:294
-#: app/Http/Controllers/Platforms/Reviews/RecommendationsController.php:514
-#: app/Http/Controllers/Platforms/Reviews/RecommendationsController.php:580
-#: app/Http/Controllers/Platforms/Reviews/RecommendationsController.php:642
-#: app/Http/Controllers/Platforms/Reviews/RecommendationsController.php:735
+#: app/Http/Controllers/Platforms/Reviews/RecommendationsController.php:325
+#: app/Http/Controllers/Platforms/Reviews/RecommendationsController.php:545
+#: app/Http/Controllers/Platforms/Reviews/RecommendationsController.php:611
+#: app/Http/Controllers/Platforms/Reviews/RecommendationsController.php:673
+#: app/Http/Controllers/Platforms/Reviews/RecommendationsController.php:766
 msgid "No reviews selected"
 msgstr ""
 
@@ -3742,19 +3755,19 @@ msgstr ""
 msgid "No template is available for this shortcode!!"
 msgstr ""
 
-#: app/Http/Controllers/TemplatesController.php:161
-#: app/Http/Controllers/TemplatesController.php:243
+#: app/Http/Controllers/TemplatesController.php:167
+#: app/Http/Controllers/TemplatesController.php:249
 msgid "No templates selected"
 msgstr ""
 
-#: app/Services/Platforms/Feeds/Youtube/YoutubeFeed.php:713
+#: app/Services/Platforms/Feeds/Youtube/YoutubeFeed.php:721
 msgid ""
 "No videos found. Make sure this is a valid channel ID and that the channel "
 "has videos available on YouTube."
 msgstr ""
 
-#: app/Services/Platforms/Feeds/Youtube/YoutubeFeed.php:723
-#: app/Services/Platforms/Feeds/Youtube/YoutubeFeed.php:796
+#: app/Services/Platforms/Feeds/Youtube/YoutubeFeed.php:731
+#: app/Services/Platforms/Feeds/Youtube/YoutubeFeed.php:817
 msgid ""
 "No videos found. Please make sure the provided input is correct and the "
 "content is publicly available on YouTube."
@@ -3846,6 +3859,10 @@ msgstr ""
 msgid "Online Event"
 msgstr ""
 
+#: app/Http/Controllers/Platforms/PlatformController.php:82
+msgid "Only an administrator can change usage data sharing."
+msgstr ""
+
 #: app/Http/Controllers/SettingsController.php:586
 msgid "Only an administrator can delete all data."
 msgstr ""
@@ -3868,7 +3885,7 @@ msgid ""
 "style experience right on your website."
 msgstr ""
 
-#: app/Services/Platforms/Chats/Helper.php:230
+#: app/Services/Platforms/Chats/Helper.php:248
 msgid "Out of stock"
 msgstr ""
 
@@ -3940,7 +3957,7 @@ msgstr ""
 msgid "Padding"
 msgstr ""
 
-#: app/Services/Platforms/Chats/Helper.php:365
+#: app/Services/Platforms/Chats/Helper.php:383
 msgid "Page"
 msgstr ""
 
@@ -3991,11 +4008,11 @@ msgstr ""
 msgid "Paraguay"
 msgstr ""
 
-#: app/Services/Platforms/Chats/SocialChat.php:327
+#: app/Services/Platforms/Chats/SocialChat.php:323
 msgid "Paste your fluent form shortcode"
 msgstr ""
 
-#: app/Services/Platforms/Chats/SocialChat.php:324
+#: app/Services/Platforms/Chats/SocialChat.php:320
 msgid "Paste Your Fluent Form Shortcode:"
 msgstr ""
 
@@ -4093,12 +4110,12 @@ msgstr ""
 msgid "Please check the Twitter Username you have entered is correct"
 msgstr ""
 
-#: app/Services/Platforms/Feeds/Instagram/InstagramFeed.php:323
+#: app/Services/Platforms/Feeds/Instagram/InstagramFeed.php:327
 msgid ""
 "Please check, you allow all access in wp social ninja facebook app correctly."
 msgstr ""
 
-#: app/Services/Platforms/Feeds/Instagram/InstagramFeed.php:318
+#: app/Services/Platforms/Feeds/Instagram/InstagramFeed.php:322
 msgid "Please configure your business account correctly!"
 msgstr ""
 
@@ -4117,7 +4134,7 @@ msgstr ""
 msgid "Please enter a date range."
 msgstr ""
 
-#: app/Services/Platforms/Feeds/Instagram/InstagramFeed.php:793
+#: app/Services/Platforms/Feeds/Instagram/InstagramFeed.php:797
 msgid "Please enter a hashtag to fetch your instagram hashtags feed!!"
 msgstr ""
 
@@ -4129,11 +4146,11 @@ msgstr ""
 msgid "Please enter a valid url!"
 msgstr ""
 
-#: app/Services/Platforms/Feeds/Youtube/YoutubeFeed.php:785
+#: app/Services/Platforms/Feeds/Youtube/YoutubeFeed.php:806
 msgid "Please enter a video id!! "
 msgstr ""
 
-#: app/Services/Platforms/Feeds/Youtube/YoutubeFeed.php:833
+#: app/Services/Platforms/Feeds/Youtube/YoutubeFeed.php:854
 msgid "Please enter Channel ID, Username or Handle to fetch videos!!"
 msgstr ""
 
@@ -4149,7 +4166,7 @@ msgstr ""
 msgid "Please provide a category name with at least one letter or number"
 msgstr ""
 
-#: app/Services/Platforms/Feeds/Instagram/InstagramFeed.php:185
+#: app/Services/Platforms/Feeds/Instagram/InstagramFeed.php:189
 msgid "Please provide a user id."
 msgstr ""
 
@@ -4177,11 +4194,11 @@ msgstr ""
 msgid "Please select a review platform"
 msgstr ""
 
-#: app/Http/Controllers/Platforms/Reviews/RecommendationsController.php:792
+#: app/Http/Controllers/Platforms/Reviews/RecommendationsController.php:823
 msgid "Please select an existing category or provide a new category name"
 msgstr ""
 
-#: app/Http/Controllers/Platforms/Reviews/RecommendationsController.php:791
+#: app/Http/Controllers/Platforms/Reviews/RecommendationsController.php:822
 msgid "Please select an existing category to remove"
 msgstr ""
 
@@ -4222,7 +4239,7 @@ msgstr ""
 msgid "Popular page builder widget"
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:685
+#: app/Hooks/Handlers/AdminMenuHandler.php:684
 msgid "Popular page builder widget ready"
 msgstr ""
 
@@ -4264,7 +4281,7 @@ msgid "Post Title"
 msgstr ""
 
 #: app/Services/TranslationString.php:25
-#: app/Hooks/Handlers/InstagramTemplateHandler.php:192
+#: app/Hooks/Handlers/InstagramTemplateHandler.php:216
 msgid "Posts"
 msgstr ""
 
@@ -4280,7 +4297,7 @@ msgstr ""
 msgid "Previous slide"
 msgstr ""
 
-#: app/Services/Platforms/Chats/Helper.php:375
+#: app/Services/Platforms/Chats/Helper.php:393
 msgid "Price"
 msgstr ""
 
@@ -4289,8 +4306,8 @@ msgid "Priority customer support"
 msgstr ""
 
 #: app/Services/Platforms/Feeds/Youtube/YoutubeFeed.php:631
-#: app/Services/Platforms/Feeds/Youtube/YoutubeFeed.php:971
-#: app/Services/Platforms/Feeds/Youtube/YoutubeFeed.php:1067
+#: app/Services/Platforms/Feeds/Youtube/YoutubeFeed.php:992
+#: app/Services/Platforms/Feeds/Youtube/YoutubeFeed.php:1088
 msgid "Problem in api key or access token setting!!"
 msgstr ""
 
@@ -4298,7 +4315,7 @@ msgstr ""
 msgid "Procyon"
 msgstr ""
 
-#: app/Services/Platforms/Chats/Helper.php:374
+#: app/Services/Platforms/Chats/Helper.php:392
 msgid "Product"
 msgstr ""
 
@@ -4479,7 +4496,7 @@ msgid "Responsive design for all devices"
 msgstr ""
 
 #: app/Services/DashboardNotices.php:865
-#: app/Hooks/Handlers/AdminMenuHandler.php:687
+#: app/Hooks/Handlers/AdminMenuHandler.php:686
 msgid "Responsive query"
 msgstr ""
 
@@ -4510,15 +4527,15 @@ msgstr ""
 msgid "Review Forms"
 msgstr ""
 
-#: app/Http/Controllers/Platforms/Reviews/RecommendationsController.php:265
+#: app/Http/Controllers/Platforms/Reviews/RecommendationsController.php:275
 msgid "Review has been successfully created"
 msgstr ""
 
-#: app/Http/Controllers/Platforms/Reviews/RecommendationsController.php:445
+#: app/Http/Controllers/Platforms/Reviews/RecommendationsController.php:476
 msgid "Review has been successfully updated"
 msgstr ""
 
-#: app/Http/Controllers/Platforms/Reviews/RecommendationsController.php:427
+#: app/Http/Controllers/Platforms/Reviews/RecommendationsController.php:458
 msgid "Review not found"
 msgstr ""
 
@@ -4548,6 +4565,10 @@ msgid ""
 "enable the optimize image reviews option."
 msgstr ""
 
+#: app/Http/Controllers/Platforms/Reviews/RecommendationsController.php:248
+msgid "Reviews can only be added to a custom source."
+msgstr ""
+
 #: app/Services/Platforms/Reviews/Helper.php:75
 msgid "Reviews fetched failed, Please try again!!"
 msgstr ""
@@ -4560,13 +4581,13 @@ msgstr ""
 msgid "Reviews loaded successfully"
 msgstr ""
 
-#: app/Http/Controllers/Platforms/Reviews/RecommendationsController.php:612
+#: app/Http/Controllers/Platforms/Reviews/RecommendationsController.php:643
 msgid "Reviews status has been successfully updated"
 msgstr ""
 
 #: app/Services/Platforms/Reviews/BaseReview.php:517
 #: app/Services/Platforms/Reviews/BaseReview.php:528
-#: app/Services/Platforms/Reviews/GoogleMyBusiness.php:792
+#: app/Services/Platforms/Reviews/GoogleMyBusiness.php:819
 msgid "Reviews synced successfully!"
 msgstr ""
 
@@ -4664,7 +4685,7 @@ msgid "Saudi Arabia"
 msgstr ""
 
 #: app/Services/DashboardNotices.php:875
-#: app/Hooks/Handlers/AdminMenuHandler.php:696
+#: app/Hooks/Handlers/AdminMenuHandler.php:695
 msgid "Schema snippet"
 msgstr ""
 
@@ -4686,7 +4707,7 @@ msgstr ""
 
 #: app/Hooks/Handlers/FacebookFeedTemplateHandler.php:267
 #: app/Hooks/Handlers/YoutubeTemplateHandler.php:114
-#: app/Hooks/Handlers/YoutubeTemplateHandler.php:159
+#: app/Hooks/Handlers/YoutubeTemplateHandler.php:164
 #: tests/lint/fixtures/public-template-visibility/fixed/app/Hooks/Handlers/YoutubeTemplateHandler.php:8
 #: tests/lint/fixtures/public-template-visibility/fixed/app/Hooks/Handlers/YoutubeTemplateHandler.php:47
 #: tests/lint/fixtures/ajax-guard-order/fixed/app/Hooks/Handlers/YoutubeTemplateHandler.php:8
@@ -4694,7 +4715,7 @@ msgstr ""
 msgid "Security validation failed."
 msgstr ""
 
-#: app/Services/Platforms/ReviewImageOptimizationHandler.php:39
+#: app/Services/Platforms/ReviewImageOptimizationHandler.php:41
 #: app/Services/Platforms/ImageOptimizationHandler.php:49
 #: tests/lint/fixtures/ajax-guard-order/fixed/app/Services/Platforms/ReviewImageOptimizationHandler.php:14
 #: tests/lint/fixtures/ajax-guard-order/fixed/app/Services/Platforms/ImageOptimizationHandler.php:14
@@ -4722,7 +4743,7 @@ msgstr ""
 msgid "Select a Template"
 msgstr ""
 
-#: app/Services/Widgets/Helper.php:25
+#: app/Services/Widgets/Helper.php:26
 #: app/Services/Widgets/Oxygen/InstagramWidget.php:440
 #: app/Services/Widgets/Oxygen/TwitterWidget.php:487
 #: app/Services/Widgets/Oxygen/ReviewsWidget.php:239
@@ -4731,7 +4752,7 @@ msgstr ""
 msgid "Select a template"
 msgstr ""
 
-#: app/Http/Controllers/Platforms/Reviews/RecommendationsController.php:748
+#: app/Http/Controllers/Platforms/Reviews/RecommendationsController.php:779
 msgid "Select an existing category to remove"
 msgstr ""
 
@@ -4792,7 +4813,7 @@ msgstr ""
 msgid "Settings"
 msgstr ""
 
-#: app/Services/Platforms/Feeds/BaseFeed.php:141
+#: app/Services/Platforms/Feeds/BaseFeed.php:142
 #: app/Services/Platforms/Reviews/BaseReview.php:406
 msgid "Settings Saved Successfully"
 msgstr ""
@@ -4802,7 +4823,7 @@ msgstr ""
 msgid "Settings saved successfully!"
 msgstr ""
 
-#: app/Http/Controllers/ShoppablesController.php:70
+#: app/Http/Controllers/ShoppablesController.php:75
 msgid "Settings Saved Successfully."
 msgstr ""
 
@@ -4823,12 +4844,12 @@ msgid "Shoppable Instagram Feeds"
 msgstr ""
 
 #: app/Services/DashboardNotices.php:879
-#: app/Hooks/Handlers/AdminMenuHandler.php:686
+#: app/Hooks/Handlers/AdminMenuHandler.php:685
 msgid "Shortcode integration"
 msgstr ""
 
 #: app/Services/DashboardNotices.php:866
-#: app/Hooks/Handlers/AdminMenuHandler.php:693
+#: app/Hooks/Handlers/AdminMenuHandler.php:692
 msgid "Shorten longer reviews"
 msgstr ""
 
@@ -4861,7 +4882,7 @@ msgid "Show reviews from Google, Facebook, and more"
 msgstr ""
 
 #: app/Services/DashboardNotices.php:807
-#: app/Hooks/Handlers/AdminMenuHandler.php:552
+#: app/Hooks/Handlers/AdminMenuHandler.php:551
 msgid ""
 "Show the best AliExpress reviews on your website to promote your brand with "
 "a detailed customization option."
@@ -4884,7 +4905,7 @@ msgid "Show your social media content feeds"
 msgstr ""
 
 #: app/Services/DashboardNotices.php:825
-#: app/Hooks/Handlers/AdminMenuHandler.php:600
+#: app/Hooks/Handlers/AdminMenuHandler.php:599
 msgid ""
 "Showcase Facebook reviews on your WordPress website & prove your business "
 "credibility to another level."
@@ -4961,7 +4982,7 @@ msgstr ""
 msgid "Skip All"
 msgstr ""
 
-#: app/Services/Platforms/Chats/Helper.php:376
+#: app/Services/Platforms/Chats/Helper.php:394
 msgid "SKU"
 msgstr ""
 
@@ -5025,11 +5046,11 @@ msgstr ""
 msgid "Social Reviews"
 msgstr ""
 
-#: app/Http/Controllers/Platforms/PlatformController.php:113
+#: app/Http/Controllers/Platforms/PlatformController.php:120
 msgid "Social Wall"
 msgstr ""
 
-#: app/Http/Controllers/TemplatesController.php:105
+#: app/Http/Controllers/TemplatesController.php:111
 msgid "Social Wall Template"
 msgstr ""
 
@@ -5045,7 +5066,7 @@ msgstr ""
 msgid "Some Enabled"
 msgstr ""
 
-#: app/Services/Platforms/Feeds/Facebook/FacebookFeed.php:1110
+#: app/Services/Platforms/Feeds/Facebook/FacebookFeed.php:1116
 msgid "Something went wrong"
 msgstr ""
 
@@ -5217,16 +5238,16 @@ msgstr ""
 msgid "Statistics Label Color"
 msgstr ""
 
-#: app/Http/Controllers/Platforms/PlatformController.php:176
+#: app/Http/Controllers/Platforms/PlatformController.php:183
 msgid "Statuses updated successfully!"
 msgstr ""
 
-#: app/Services/Platforms/Chats/Helper.php:377
+#: app/Services/Platforms/Chats/Helper.php:395
 msgid "Stock"
 msgstr ""
 
 #: app/Services/DashboardNotices.php:843
-#: app/Hooks/Handlers/AdminMenuHandler.php:669
+#: app/Hooks/Handlers/AdminMenuHandler.php:668
 msgid ""
 "Store & display your Custom reviews to connect with your audiences without "
 "wasting any time."
@@ -5278,13 +5299,13 @@ msgstr ""
 
 #: app/Services/Platforms/Chats/SocialChat.php:41
 #: app/Services/Platforms/Feeds/Twitter/TwitterFeed.php:191
-#: app/Services/Platforms/Feeds/Instagram/InstagramFeed.php:652
+#: app/Services/Platforms/Feeds/Instagram/InstagramFeed.php:656
 #: app/Services/Platforms/Feeds/Youtube/YoutubeFeed.php:407
 #: app/Services/Platforms/Feeds/Facebook/FacebookFeed.php:503
 msgid "Success"
 msgstr ""
 
-#: app/Services/Platforms/Feeds/BaseFeed.php:119
+#: app/Services/Platforms/Feeds/BaseFeed.php:120
 msgid "success"
 msgstr ""
 
@@ -5380,16 +5401,16 @@ msgstr ""
 msgid "Tanzania"
 msgstr ""
 
-#: app/Services/Platforms/Feeds/CacheHandler.php:172
+#: app/Services/Platforms/Feeds/CacheHandler.php:189
 msgid "Template cache cleared successfully!"
 msgstr ""
 
-#: app/Services/Platforms/Feeds/CacheHandler.php:156
+#: app/Services/Platforms/Feeds/CacheHandler.php:173
 msgid "Template configuration not found."
 msgstr ""
 
-#: app/Http/Controllers/ShoppablesController.php:108
-#: app/Http/Controllers/ShoppablesController.php:138
+#: app/Http/Controllers/ShoppablesController.php:117
+#: app/Http/Controllers/ShoppablesController.php:147
 #: app/Http/Controllers/Platforms/Feeds/MetaController.php:21
 #: app/Http/Controllers/Platforms/Feeds/MetaController.php:46
 #: app/Http/Controllers/Platforms/Feeds/MetaController.php:72
@@ -5404,7 +5425,7 @@ msgid "Template not found."
 msgstr ""
 
 #: app/Services/Platforms/Feeds/Twitter/TwitterFeed.php:237
-#: app/Services/Platforms/Feeds/Instagram/InstagramFeed.php:721
+#: app/Services/Platforms/Feeds/Instagram/InstagramFeed.php:725
 #: app/Services/Platforms/Feeds/Youtube/YoutubeFeed.php:489
 #: app/Services/Platforms/Feeds/Facebook/FacebookFeed.php:545
 #: app/Http/Controllers/Platforms/SocialWall/MetaController.php:59
@@ -5428,7 +5449,7 @@ msgstr ""
 msgid "Testimonials"
 msgstr ""
 
-#: app/Http/Controllers/Platforms/Reviews/RecommendationsController.php:611
+#: app/Http/Controllers/Platforms/Reviews/RecommendationsController.php:642
 msgid "Testimonials status has been successfully updated"
 msgstr ""
 
@@ -5528,7 +5549,7 @@ msgid ""
 "navigate to Source → Select a User Account, and choose the account again."
 msgstr ""
 
-#: app/Services/Platforms/Feeds/Instagram/InstagramFeed.php:819
+#: app/Services/Platforms/Feeds/Instagram/InstagramFeed.php:823
 msgid ""
 "The account linked to your configuration has been deleted. To continue "
 "displaying your feed from this account, please reauthorize and reconnect it "
@@ -5569,17 +5590,17 @@ msgstr ""
 msgid "The request data could not be read. Please try again."
 msgstr ""
 
-#: app/Http/Controllers/Platforms/Reviews/RecommendationsController.php:538
+#: app/Http/Controllers/Platforms/Reviews/RecommendationsController.php:569
 msgid ""
 "The reviews could not be deleted. Nothing was changed, please try again."
 msgstr ""
 
-#: app/Http/Controllers/Platforms/Reviews/RecommendationsController.php:347
+#: app/Http/Controllers/Platforms/Reviews/RecommendationsController.php:378
 msgid ""
 "The reviews could not be duplicated. Nothing was changed, please try again."
 msgstr ""
 
-#: app/Http/Controllers/Platforms/Reviews/RecommendationsController.php:691
+#: app/Http/Controllers/Platforms/Reviews/RecommendationsController.php:722
 msgid ""
 "The reviews could not be updated. Nothing was changed, please try again."
 msgstr ""
@@ -5588,21 +5609,21 @@ msgstr ""
 msgid "The scheduled tasks are scheduled again."
 msgstr ""
 
-#: app/Http/Controllers/SettingsController.php:481
+#: app/Http/Controllers/SettingsController.php:480
 msgid ""
 "The selected AI model has been retired by its provider. Please choose "
 "another model."
 msgstr ""
 
-#: app/Http/Controllers/SettingsController.php:467
+#: app/Http/Controllers/SettingsController.php:466
 msgid "The selected AI platform is not available."
 msgstr ""
 
-#: app/Http/Controllers/Platforms/Reviews/RecommendationsController.php:778
+#: app/Http/Controllers/Platforms/Reviews/RecommendationsController.php:809
 msgid "The selected category no longer exists"
 msgstr ""
 
-#: app/Http/Controllers/Platforms/Reviews/RecommendationsController.php:600
+#: app/Http/Controllers/Platforms/Reviews/RecommendationsController.php:631
 msgid "The status could not be updated. Nothing was changed, please try again."
 msgstr ""
 
@@ -5628,7 +5649,7 @@ msgid "There has been a problem with your account(%s). "
 msgstr ""
 
 #. Please retain the placeholders (%s, %d, etc.) and ensure they are correctly used in context.
-#: app/Services/Platforms/BaseImageOptimizationHandler.php:462
+#: app/Services/Platforms/BaseImageOptimizationHandler.php:502
 #, php-format
 msgid "There was an error creating the folder for storing resized %s images."
 msgstr ""
@@ -5714,7 +5735,7 @@ msgstr ""
 msgid "TikTok Feed"
 msgstr ""
 
-#: app/Models/Post.php:212 app/Http/Controllers/TemplatesController.php:101
+#: app/Models/Post.php:212 app/Http/Controllers/TemplatesController.php:107
 msgid "TikTok Template"
 msgstr ""
 
@@ -5777,7 +5798,7 @@ msgstr ""
 msgid "Title Line Height"
 msgstr ""
 
-#: app/Http/Controllers/TemplatesController.php:309
+#: app/Http/Controllers/TemplatesController.php:315
 msgid "Title updated successfully!!"
 msgstr ""
 
@@ -5867,13 +5888,13 @@ msgstr ""
 msgid "TripAdvisor"
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:490
+#: app/Hooks/Handlers/AdminMenuHandler.php:489
 #: app/Services/Platforms/Reviews/Helper.php:685
 msgid "Tripadvisor"
 msgstr ""
 
 #: app/Services/DashboardNotices.php:787
-#: app/Hooks/Handlers/AdminMenuHandler.php:504
+#: app/Hooks/Handlers/AdminMenuHandler.php:503
 msgid "Tripadvisor Reviews"
 msgstr ""
 
@@ -6085,7 +6106,7 @@ msgstr ""
 msgid "Unlock Pro Features"
 msgstr ""
 
-#: app/Services/Helper.php:497 app/Services/Helper.php:516
+#: app/Services/Helper.php:534 app/Services/Helper.php:553
 msgid "Untitled"
 msgstr ""
 
@@ -6142,7 +6163,7 @@ msgstr ""
 msgid "URL field should not be empty!"
 msgstr ""
 
-#: app/Services/Platforms/Chats/SocialChat.php:216
+#: app/Services/Platforms/Chats/SocialChat.php:212
 msgid ""
 "URL fromat for App: msteams:/l/chat/0/0?users=email@example.com and For Web "
 "App: https://teams.microsoft.com/l/chat/0/0?users=email@example.com. Replace "
@@ -6161,7 +6182,7 @@ msgstr ""
 msgid "User Name"
 msgstr ""
 
-#: app/Services/Platforms/Chats/SocialChat.php:266
+#: app/Services/Platforms/Chats/SocialChat.php:262
 msgid "UserID"
 msgstr ""
 
@@ -6266,7 +6287,8 @@ msgstr ""
 msgid "Wallis and Futuna"
 msgstr ""
 
-#: app/Services/Platforms/Reviews/GoogleMyBusiness.php:685
+#: app/Services/Platforms/Reviews/GoogleMyBusiness.php:698
+#: dev/wp-browser/tests/Integration/Services/Platforms/Reviews/GoogleConnectErrorTest.php:120
 msgid "We didn't find any business location from this email address"
 msgstr ""
 
@@ -6303,17 +6325,17 @@ msgid "Where you want to leave a review"
 msgstr ""
 
 #: app/Services/Onboarding/OnboardingService.php:877
-#: app/Hooks/Handlers/AdminMenuHandler.php:608
+#: app/Hooks/Handlers/AdminMenuHandler.php:607
 #: app/Services/Platforms/Reviews/Helper.php:689
 msgid "WooCommerce"
 msgstr ""
 
 #: app/Services/DashboardNotices.php:832
-#: app/Hooks/Handlers/AdminMenuHandler.php:622
+#: app/Hooks/Handlers/AdminMenuHandler.php:621
 msgid "WooCommerce Reviews"
 msgstr ""
 
-#: app/Models/Post.php:214 app/Http/Controllers/TemplatesController.php:103
+#: app/Models/Post.php:214 app/Http/Controllers/TemplatesController.php:109
 msgid "WooCommerce Template"
 msgstr ""
 
@@ -6394,13 +6416,13 @@ msgid "X (Twitter) Feeds"
 msgstr ""
 
 #: app/Services/Onboarding/OnboardingService.php:872
-#: app/Hooks/Handlers/AdminMenuHandler.php:466
+#: app/Hooks/Handlers/AdminMenuHandler.php:465
 #: app/Services/Platforms/Reviews/Helper.php:684
 msgid "Yelp"
 msgstr ""
 
 #: app/Services/DashboardNotices.php:778
-#: app/Hooks/Handlers/AdminMenuHandler.php:481
+#: app/Hooks/Handlers/AdminMenuHandler.php:480
 msgid "Yelp Reviews"
 msgstr ""
 
@@ -6412,7 +6434,7 @@ msgstr ""
 msgid "Yes"
 msgstr ""
 
-#: app/Http/Controllers/TemplatesController.php:288
+#: app/Http/Controllers/TemplatesController.php:294
 #: app/Http/Controllers/Platforms/Feeds/MetaController.php:27
 #: app/Http/Controllers/Platforms/Feeds/MetaController.php:52
 #: app/Http/Controllers/Platforms/Feeds/MetaController.php:78
@@ -6432,12 +6454,16 @@ msgstr ""
 msgid "You are Successfully Verified."
 msgstr ""
 
-#: app/Services/Platforms/Feeds/Instagram/InstagramFeed.php:208
+#: app/Services/Platforms/Feeds/Instagram/InstagramFeed.php:212
 msgid "You are successfully verified."
 msgstr ""
 
 #: app/Http/Controllers/SettingsController.php:46
 msgid "You do not have permission to manage these settings."
+msgstr ""
+
+#: app/Http/Controllers/TemplatesController.php:57
+msgid "You do not have permission to view these items."
 msgstr ""
 
 #: app/Views/public/feeds-templates/facebook/template1.php:16
@@ -6448,11 +6474,11 @@ msgstr ""
 msgid "You need to upgrade to pro to use this template!"
 msgstr ""
 
-#: app/Services/Platforms/Feeds/Instagram/InstagramFeed.php:790
+#: app/Services/Platforms/Feeds/Instagram/InstagramFeed.php:794
 msgid "You need to upgrade to pro version to show hashtag feeds!!"
 msgstr ""
 
-#: app/Services/Platforms/Feeds/Instagram/InstagramFeed.php:240
+#: app/Services/Platforms/Feeds/Instagram/InstagramFeed.php:244
 msgid "You've successfully connected your account!"
 msgstr ""
 
@@ -6475,7 +6501,7 @@ msgid ""
 msgstr ""
 
 #. %1$s is a link to the documentation for fixing the decryption issue.
-#: app/Services/Helper.php:777
+#: app/Services/Helper.php:828
 #, php-format
 msgid ""
 "Your access token could not be decrypted on this website. Need help? Visit "
@@ -6492,7 +6518,7 @@ msgid ""
 "Your connection needs to be re-established. Please reconnect your account."
 msgstr ""
 
-#: app/Services/Platforms/Feeds/Instagram/InstagramFeed.php:542
+#: app/Services/Platforms/Feeds/Instagram/InstagramFeed.php:546
 msgid "Your Instagram Account Successfully Disconnected!"
 msgstr ""
 

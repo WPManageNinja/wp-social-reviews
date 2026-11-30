@@ -6,6 +6,7 @@ use WPSocialReviews\App\Models\Cache;
 use WPSocialReviews\Framework\Support\Arr;
 use WPSocialReviews\App\Services\DataProtector;
 use WPSocialReviews\App\Services\GlobalSettings;
+use WPSocialReviews\App\Services\Helper as GlobalHelper;
 use WPSocialReviews\App\Services\Platforms\PlatformManager;
 use WPSocialReviews\App\Services\Platforms\RemoteAuth;
 
@@ -187,7 +188,7 @@ abstract class BaseFeed
         return [
             'optimized_images' => Arr::get($global_settings, 'global_settings.optimized_images', 'false'),
             'has_gdpr' => Arr::get($gdpr_settings, 'has_gdpr', "false"),
-            'image_format' => Arr::get($gdpr_settings, 'optimize_image_format', 'jpg')
+            'image_format' => Arr::get($gdpr_settings, 'optimize_image_format', GlobalHelper::getDefaultImageFormat())
         ];
     }
 }

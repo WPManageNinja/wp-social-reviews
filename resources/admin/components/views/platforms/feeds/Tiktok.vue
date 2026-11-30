@@ -151,7 +151,6 @@
         <AddOns
             :data="addOnsData"
             :addonStatus="addonStatus"
-            :loading="loading"
             :getVerificationConfigs="getVerificationConfigs"
             :checkAddonStatus="checkAddonStatus"
             @isAddonActive="manageNinjaTiktokActive"

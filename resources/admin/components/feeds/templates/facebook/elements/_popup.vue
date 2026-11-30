@@ -217,7 +217,7 @@
                       <img class="wpsr-feed-popup-comment-user-avatar" v-if="image_settings.optimized_images !== 'true' && image_settings.has_gdpr !== 'true' && comment.from.picture && settings.popup_settings.display_comments_user_picture === 'true'" :src="comment.from.picture.data.url" :alt="comment.from.name">
                       <div class="wpsr-feed-popup-comment-group">
                          <span>{{comment.from.name}}</span>
-                         <p v-html="nl2br(comment.message)"></p>
+                         <p v-html="nl2br(escapeHtml(comment.message))"></p>
                       </div>
                     </div>
                   </div>

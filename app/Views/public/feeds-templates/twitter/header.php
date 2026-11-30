@@ -26,11 +26,10 @@ $wpsr_classes[] = 'wpsr-tw-feed-template-' . esc_attr($templateId);
 $wpsr_desktop_column_number   = Arr::get($feed_settings, 'responsive_column_number.desktop');
 
 $wpsr_data_attrs   = array();
-$wpsr_data_attrs[] = $wpsr_desktop_column_number && $layout_type === 'masonry' ? 'data-column=' . $wpsr_desktop_column_number . '' : '';
-$wpsr_data_attrs[] = $layout_type === 'carousel' && defined('WPSOCIALREVIEWS_PRO') ? 'data-slider_settings=' . json_encode($wpsr_slider_data) . '' : '';
+$wpsr_data_attrs[] = $wpsr_desktop_column_number && $layout_type === 'masonry' ? 'data-column="' . esc_attr($wpsr_desktop_column_number) . '"' : '';
+$wpsr_data_attrs[] = $layout_type === 'carousel' && defined('WPSOCIALREVIEWS_PRO') ? 'data-slider_settings="' . esc_attr(wp_json_encode($wpsr_slider_data, JSON_HEX_AMP)) . '"' : '';
 
-echo '<div data-template-type="' . esc_attr($feed_settings['layout_type']) . '" data-template-id="' . esc_attr($templateId) . '" id="wpsr-twitter-tweet-' . esc_attr($templateId) . '" class="wpsr-twitter-feed-wrapper wpsr_content wpsr-feed-wrap ' . esc_attr(implode(' ', $wpsr_classes)) . '" ' . esc_attr(implode(' ',
-        $wpsr_data_attrs)) . '>';
+echo '<div data-template-type="' . esc_attr($feed_settings['layout_type']) . '" data-template-id="' . esc_attr($templateId) . '" id="wpsr-twitter-tweet-' . esc_attr($templateId) . '" class="wpsr-twitter-feed-wrapper wpsr_content wpsr-feed-wrap ' . esc_attr(implode(' ', $wpsr_classes)) . '" ' . implode(' ', $wpsr_data_attrs) . '>';
 $wpsr_feed_type = isset($feed_settings['additional_settings']['feed_type']) ? $feed_settings['additional_settings']['feed_type'] : '';
 //render header
 if ((isset($feed_settings['header_settings']) && $feed_settings['header_settings']['show_header'] === 'true') && defined('WPSOCIALREVIEWS_PRO') && $wpsr_feed_type !== 'hashtag') {

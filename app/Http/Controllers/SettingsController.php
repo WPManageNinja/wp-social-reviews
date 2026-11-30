@@ -452,10 +452,9 @@ class SettingsController extends Controller
 
         $settings = get_option('wpsr_global_settings', []);
 
-        // Reject a platform this build cannot serve, but let the stored one through
-        // untouched: the Advance and Feeds screens round-trip it, and a value a
-        // filter stopped registering must not block their unrelated saves.
-        $storedPlatform = Arr::get($settings, 'global_settings.advance_settings.ai_platform', '');
+        // Reject a platform this build cannot serve, but let the current one round-trip.
+        // Read with defaults: a site that never saved is served the default platform.
+        $storedPlatform = (new GlobalSettings())->getGlobalSettings('advance_settings.ai_platform');
         $incomingPlatform = Arr::get($advanceSettings, 'ai_platform', '');
 
         if (
@@ -496,8 +495,9 @@ class SettingsController extends Controller
             $advanceSettings['ai_api_key'] = $protector->encrypt($incomingApiKey);
         }
 
-        $oldOptimizeImageFormat = Arr::get($settings, 'global_settings.advance_settings.optimize_image_format', '');
-        $newOptimizeImageFormat = Arr::get($advanceSettings, 'optimize_image_format');
+        // Both sides use the default, because a difference deletes every optimized image.
+        $oldOptimizeImageFormat = (new GlobalSettings())->getGlobalSettings('advance_settings.optimize_image_format');
+        $newOptimizeImageFormat = Arr::get($advanceSettings, 'optimize_image_format', GlobalHelper::getDefaultImageFormat());
 
         if ($newOptimizeImageFormat != $oldOptimizeImageFormat) {
             $this->resetDataForOptimizeFormatChange($request);

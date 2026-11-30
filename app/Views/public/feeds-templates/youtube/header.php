@@ -23,7 +23,7 @@ if ($wpsr_layout_type === 'carousel') {
     );
 }
 
-$wpsr_data_attrs[] = $wpsr_layout_type === 'carousel' && defined('WPSOCIALREVIEWS_PRO') ? 'data-slider_settings=' . json_encode($wpsr_slider_data) . '' : '';
+$wpsr_data_attrs[] = $wpsr_layout_type === 'carousel' && defined('WPSOCIALREVIEWS_PRO') ? 'data-slider_settings="' . esc_attr(wp_json_encode($wpsr_slider_data, JSON_HEX_AMP)) . '"' : '';
 
 // Tells youtube-popup.js to request a player on click, not build an iframe.
 $wpsr_data_attrs[] = FluentPlayerEmbed::isEnabled($feed_settings) ? 'data-fluent_player=true' : '';
@@ -44,8 +44,7 @@ do_action('wpsocialreviews/youtube_template_wrapper_start');
 
 FluentPlayerEmbed::primeAssets($feed_settings);
 
-echo '<div id="wpsr-yt-feed-' . esc_attr($templateId) . '" class="' . esc_attr(implode(' ', $wpsr_classes)) . '" ' . esc_attr(implode(' ',
-        $wpsr_data_attrs)) . ($wpsr_slider_pre_init_style ? ' style="' . esc_attr($wpsr_slider_pre_init_style) . '"' : '') . '>';
+echo '<div id="wpsr-yt-feed-' . esc_attr($templateId) . '" class="' . esc_attr(implode(' ', $wpsr_classes)) . '" ' . implode(' ', $wpsr_data_attrs) . ($wpsr_slider_pre_init_style ? ' style="' . esc_attr($wpsr_slider_pre_init_style) . '"' : '') . '>';
 
 echo '<div class="wpsr-container">';
 

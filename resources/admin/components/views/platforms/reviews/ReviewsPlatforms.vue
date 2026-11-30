@@ -706,9 +706,6 @@ export default {
     syncLoaderActivate(val) {
       this.acces_token_loader = val;
     },
-    verifyNow() {
-      this.saveConfigs();
-    },
     wpsrBuildAuthReturnUrl(routeName, authPlatform = '') {
       if (typeof this.wpsrAuthReturnUrlBuilder === 'function') {
         return this.wpsrAuthReturnUrlBuilder(routeName, authPlatform, this.admin_page_url);
@@ -815,52 +812,6 @@ export default {
     },
     capitalize(content) {
       return content.charAt(0).toUpperCase() + content.slice(1);
-    },
-    // save configs
-    saveConfigs() {
-      this.acces_token_loader = true;
-
-      this.$post('platforms/reviews/configs', {
-        verificationData: this.verificationData,
-        platform: this.platFormName
-      }).then(response => {
-        if (response) {
-          //for facebook
-          if (response.data && response.data.settings && this.platFormName === 'facebook') {
-            this.pageList = response.data.settings;
-            this.addNewBusiness = true;
-            //this.verificationData = ''
-          }
-          //for google
-          if (this.platFormName === 'google' && response.data.locations) {
-            this.locationList = response.data.locations;
-            this.apiKey = response.data.access_token;
-            this.addNewBusiness = true;
-          }
-          if(this.platFormName === 'facebook' && response.data && response.data.business_info) {
-            this.reviewsinfo = response.data.business_info
-          }
-          if (this.platFormName === 'google') {
-            ElNotification({
-              title: 'Verified',
-              dangerouslyUseHTMLString: true,
-              message: '<strong>' + response.data.message + '</strong><br>' +
-                  'You may receive an email from Google notifying you that our plugin has been <br> granted business manage access to your account.',
-              type: 'success',
-              offset: 80,
-              duration: 5000
-            });
-          } else {
-            this.handleSuccess(response.data.message);
-          }
-
-          this.verificationData = '';
-        }
-      }).catch((errors) => {
-        this.handleError(errors);
-      }).always(() => {
-        this.acces_token_loader = false;
-      });
     },
     getApiCredential(platformName) {
       this.verificationData = '';
@@ -1263,21 +1214,16 @@ export default {
       });
     },
     applyAuthConfiguration(info) {
-      if (!info || !info.configuration || info.platform_type !== 'reviews') {
+      // Only a result the server already consumed through the auth bridge may open the connect flow.
+      if (!info || !info.configuration || info.platform_type !== 'reviews' || !info.auth_consumed) {
         return;
       }
 
       this.internalDialog = true;
       this.isBusinessListVisible = true;
-      this.verificationData = info.oauth_token;
       this.platFormName = info.platform;
       this.platformTitle = this.getPlatformTitle();
-
-      if (info.auth_consumed) {
-        this.applyConsumedAuthConfiguration(info);
-      } else {
-        this.saveConfigs();
-      }
+      this.applyConsumedAuthConfiguration(info);
 
       // One-shot: tell the parent to drop the trigger so a tab-switch re-mount
       // does not reopen this modal. The reviews tab is v-if-gated, so the parent's
@@ -1382,43 +1328,9 @@ export default {
     }
   },
   created() {
-    let urlParams = this.urlParams;
-    if(urlParams === '' || urlParams === undefined) return;
-
-    const platform = urlParams.get('platform');
-    let oauth_token = platform === 'google' ? urlParams.get('code') : urlParams.get('access_token');
-
-    let templateId = null;
-    const templateIdMatch = window.location.search.match(/&(\d+)&/);
-    if (templateIdMatch && templateIdMatch[1]) {
-      templateId = templateIdMatch[1];
-    }
+    if (this.urlParams === '' || this.urlParams === undefined) return;
 
     this.$emit('update:reviewsShowSettingModal', true);
-
-    if (templateId) {
-      this.internalDialog = true;
-      this.verificationData = oauth_token;
-      this.platFormName = platform;
-      this.saveConfigs();
-      
-      const baseUrl = window.location.origin + window.location.pathname;
-      const targetUrl = `${baseUrl}?page=wpsocialninja.php#/edit-template/${templateId}?configuration=true&platform=${platform}&oauth_token=${oauth_token}`;
-      window.history.replaceState({}, '', targetUrl);
-      window.location.reload();
-      this.internalDialog = true;
-
-      // this.$router.push(`/edit-template/${templateId}`).then(() => {
-      //   window.location.reload(); // Optional: reload after route change
-      // });
-    } else {
-      // window.history.pushState({}, null, this.admin_page_url + '#/');
-    }
-
-    if(oauth_token){
-      this.isBusinessListVisible = true
-    }
-
   },
   mounted() {
     this.getEnabledPlatforms();

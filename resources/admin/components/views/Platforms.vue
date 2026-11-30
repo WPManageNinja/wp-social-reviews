@@ -639,6 +639,7 @@ export default {
         return {
           ok: !!result.ok,
           platform: result.platform || '',
+          flow: result.flow || '',
           account: result.account || {},
           locations: result.locations || {},
           settings: result.settings || {},
@@ -803,9 +804,6 @@ export default {
         }).catch(error => {
           this.handleError(error);
         });
-      },
-      handlePlatformName(platform){
-        return platform.replace('_', '-');
       }
     },
 
@@ -821,81 +819,13 @@ export default {
         return;
       }
 
-      let platform = this.urlParams.get('platform');
-      let credentials_type = this.urlParams.get('credentialsType');
-      let oauth_token = platform === 'google' ? this.urlParams.get('code') : this.urlParams.get('access_token');
-      let expires_in = this.urlParams.get('expires_in');
       let screen_name = this.urlParams.get('screen_name');
-      let auth_code = this.urlParams.get('auth_code');
 
       if(this.$route.query.open_modal === 'instagram') {
         this.instagramSettingModal = true;
       }
 
-      if(auth_code && platform === 'facebook_feed') {
-        this.showFacebookFeedModal = true;
-      }
-
-      if (oauth_token && platform) {
-        this.verificationData = oauth_token;
-        this.platFormName = platform;
-        if (platform === 'facebook_feed') {
-          this.showFacebookFeedModal = true;
-        } else if ( platform === 'tiktok'){
-          this.showTiktokFeedModal = true;
-        }
-        let templateId = null;
-        const templateIdMatch = window.location.search.match(/&(\d+)&/);
-        if (templateIdMatch && templateIdMatch[1]) {
-          templateId = templateIdMatch[1];
-          this.templateId = templateId;
-        }
-
-        if (!templateId) {
-          if (platform !== 'instagram' && platform !== 'facebook_feed' && platform !== 'tiktok') {
-            this.configurationInfo = {
-              configuration: true,
-              platform: platform || null,
-              oauth_token: oauth_token || null,
-              platform_type: 'reviews'
-            };
-          }
-          window.history.pushState({}, null, this.admin_page_url + '#/');
-        } else {
-          const page = this.urlParams.get('page');
-          
-          const baseUrl = window.location.origin + window.location.pathname;
-          const queryParams = new URLSearchParams({
-            page: page
-          });
-          
-          const hashQueryParams = new URLSearchParams({
-            configuration: 'true',
-            platform: platform,
-            oauth_token: oauth_token,
-            credentialsType: credentials_type,
-            expires_in: expires_in
-          });
-
-          this.platform_type = ['instagram', 'facebook_feed', 'tiktok'].includes(platform) ? 'feeds' : 'reviews';
-          
-          let targetUrl = '';
-
-          if(this.platform_type === 'reviews') {
-            targetUrl = `${baseUrl}?${queryParams.toString()}#/edit-template/${templateId}?${hashQueryParams.toString()}`;
-          } else {
-            targetUrl = `${baseUrl}?${queryParams.toString()}#/edit-${this.handlePlatformName(platform)}-template/${templateId}?${hashQueryParams.toString()}`;
-          }
-          
-          window.history.replaceState({}, '', targetUrl);
-          
-          // Full reload so the edit route picks up the params.
-          setTimeout(() => {
-            window.location.href = targetUrl;
-          }, 100);
-        }
-
-      } else if (screen_name && screen_name.length) {
+      if (screen_name && screen_name.length) {
         this.showTwitterFeedModal = true;
       } else {
         this.showSettingModal = false;

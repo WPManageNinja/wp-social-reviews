@@ -76,6 +76,13 @@ class PlatformController extends Controller
 
         $args = wpsr_backend_sanitizer($args, $sanitizeMap);
 
+        // The route admits any plugin capability, but sharing usage data is the site owner's choice.
+        if (Arr::get($args, 'notice_type') === 'opt_in' && !current_user_can('manage_options')) {
+            return $this->sendError([
+                'message' => __('Only an administrator can change usage data sharing.', 'wp-social-reviews')
+            ], 403);
+        }
+
         $value = sanitize_text_field(Arr::get($args, 'value', ''));
         $notices->updateNotices($args);
 

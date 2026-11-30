@@ -28,9 +28,6 @@ class ChatHandler
 
     public function maybeHasChats()
     {
-        global $wpdb;
-        $charset = $wpdb->get_col_charset( $wpdb->posts, 'post_content' );
-
         $args = array(
             'post_type'   => 'wpsr_social_chats',
             'post_status' => 'publish',
@@ -50,10 +47,14 @@ class ChatHandler
             if(is_array($templateMeta)) {
                 $config = $templateMeta;
             } else {
+                global $wpdb;
+                // Costs a SHOW FULL COLUMNS query, so only for data that is not already an array.
+                $charset = $wpdb->get_col_charset( $wpdb->posts, 'post_content' );
                 $config = 'utf8mb3' === $charset ? json_decode($templateMeta, true) : GlobalHelper::safeUnserialize($templateMeta);
             }
 
-            if (empty($config)) {
+            // JSON read on a non-utf8mb3 charset stays a string; it is not rendered.
+            if (empty($config) || !is_array($config)) {
                 continue;
             }
 

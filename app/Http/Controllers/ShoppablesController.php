@@ -29,6 +29,7 @@ class ShoppablesController extends Controller
             'facebook' => []
         );
         $settings = get_option('wpsr_global_shoppable_settings', $default);
+        $settings = is_array($settings) ? $this->normalizePlatformEntries($settings) : $default;
 
         $has_item = false;
         foreach ($settings as $setting){
@@ -59,7 +60,11 @@ class ShoppablesController extends Controller
         $settingsPayload = $request->get('settings');
 
         if (is_string($settingsPayload)) {
-            $settingsPayload = $this->decodeJsonParam($settingsPayload) ?: [];
+            $settingsPayload = $this->decodeJsonParam($settingsPayload);
+        }
+
+        if (!$this->hasValidPlatformEntries($settingsPayload)) {
+            return $this->invalidJsonPayload();
         }
 
         $validate_rules = ['hashtags' => 'required'];
@@ -86,7 +91,11 @@ class ShoppablesController extends Controller
         $settingsPayload = $request->get('settings');
 
         if (is_string($settingsPayload)) {
-            $settingsPayload = $this->decodeJsonParam($settingsPayload) ?: [];
+            $settingsPayload = $this->decodeJsonParam($settingsPayload);
+        }
+
+        if (!$this->hasValidPlatformEntries($settingsPayload)) {
+            return $this->invalidJsonPayload();
         }
 
         // The client sends the whole replacement option, so sanitize it like update().
@@ -147,9 +156,26 @@ class ShoppablesController extends Controller
     public function getPosts(Request $request)
     {
         $postType = sanitize_text_field($request->get('postType', ''));
+        if (!$postType || !is_post_type_viewable($postType)) {
+            return ['posts' => []];
+        }
+
         return [
             'posts' => GlobalHelper::getPostsByPostType($postType),
         ];
+    }
+
+    // Shoppable.vue unshift()s and splice()s each platform, so it must be a list of entry arrays.
+    protected function normalizePlatformEntries($settings)
+    {
+        return array_map(function ($entries) {
+            return is_array($entries) ? array_values(array_filter($entries, 'is_array')) : [];
+        }, $settings);
+    }
+
+    protected function hasValidPlatformEntries($settings)
+    {
+        return is_array($settings) && $settings === $this->normalizePlatformEntries($settings);
     }
 
     public function get_sanitize_rules()
@@ -188,8 +214,13 @@ class ShoppablesController extends Controller
                 }
 
                 if($key === 'id' && !empty($value)) {
-                    $settings['url_title'] = get_the_title($value);
-                    $settings['url'] = get_the_permalink($value);
+                    $wpsr_linked_post = intval($value) > 0 ? get_post(intval($value)) : null;
+                    $wpsr_is_public = $wpsr_linked_post
+                        && 'publish' === $wpsr_linked_post->post_status
+                        && is_post_type_viewable($wpsr_linked_post->post_type);
+
+                    $settings['url_title'] = $wpsr_is_public ? get_the_title($wpsr_linked_post) : '';
+                    $settings['url'] = $wpsr_is_public ? get_permalink($wpsr_linked_post) : '';
                 }
 
                 $sanitize_rules = $this->get_sanitize_rules();

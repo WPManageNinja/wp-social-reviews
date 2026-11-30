@@ -14,7 +14,6 @@
     <div :class="has_pro ? 'wpsr-general-settings-wrapper' : ''">
       <div class="wpsr-settings-container">
         <div v-if="has_pro && has_item" class="wpsr-settings-header">
-          <h2 class="wpsr-shoppable-title">{{ $t('Shoppable by Hashtags') }}</h2>
           <p class="wpsr-shoppable-description">{{ $t('Automatically convert your Instagram posts into shoppable content. Add other managers giving specific permissions.') }}</p>
         </div>
 

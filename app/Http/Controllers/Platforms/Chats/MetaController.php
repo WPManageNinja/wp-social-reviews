@@ -71,12 +71,12 @@ class MetaController extends Controller
     }
 
     /**
-     * Sanitize chat settings data
+     * Sanitize chat settings data. Public because Pro's chat-widget import runs it too.
      *
      * @param array $settings
      * @return array
      */
-    private function sanitizeChatSettings($settings)
+    public function sanitizeChatSettings($settings)
     {
         $sanitizeMap = [
             // --- Top-Level Settings ---
@@ -191,12 +191,9 @@ class MetaController extends Controller
      * @param string $messageContext
      * @return string
      */
-    private function sanitizeMessageContext($messageContext)
+    public function sanitizeMessageContext($messageContext)
     {
-        if (!defined('WPSOCIALREVIEWS_PRO')) {
-            return 'none';
-        }
-
+        // No Pro check here: a save while Pro is off would wipe the setting. Rendering gates it on Pro.
         $messageContext = sanitize_key($messageContext);
         $allowedContexts = ['none', 'page', 'woocommerce_product', 'fluentcart_product', 'custom'];
 

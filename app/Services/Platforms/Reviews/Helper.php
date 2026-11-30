@@ -1233,7 +1233,7 @@ class Helper
         $global_settings = get_option('wpsr_' . $platform . '_global_settings');
         $advanceSettings = (new GlobalSettings())->getGlobalSettings('advance_settings');
         $has_gdpr = Arr::get($advanceSettings, 'has_gdpr', "false");
-        $image_format = Arr::get($advanceSettings, 'optimize_image_format', 'jpg');
+        $image_format = Arr::get($advanceSettings, 'optimize_image_format', GlobalHelper::getDefaultImageFormat());
         $optimized_images = $platform === 'reviews'
             ? Arr::get($advanceSettings, 'review_optimized_images', "false")
             : Arr::get($global_settings, 'global_settings.optimized_images', 'false');
@@ -1742,9 +1742,10 @@ class Helper
      *
      * @param string $platform
      * @param string $sourceId
+     * @param bool   $isConfigured whether the source is a connected one, so its media goes even without rows
      * @return int rows deleted
      */
-    public static function deleteBusinessReviews($platform, $sourceId)
+    public static function deleteBusinessReviews($platform, $sourceId, $isConfigured = false)
     {
         $platform = (string) $platform;
         $sourceId = (string) $sourceId;
@@ -1752,8 +1753,11 @@ class Helper
             return 0;
         }
 
-        (new ReviewImageOptimizationHandler($platform))
-            ->deleteBusinessMediaByUserName($platform, $sourceId);
+        $accepted = (new ReviewImageOptimizationHandler($platform))
+            ->deleteBusinessMediaByUserName($platform, $sourceId, $isConfigured);
+        if (!$accepted) {
+            return 0;
+        }
 
         return (int) Review::where('platform_name', $platform)
             ->where('source_id', $sourceId)

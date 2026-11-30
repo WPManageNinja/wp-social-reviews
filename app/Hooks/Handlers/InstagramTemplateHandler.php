@@ -64,6 +64,23 @@ class InstagramTemplateHandler
         $default_media = Arr::get($feed, 'default_media', '');
         $oembed_image_failed = Arr::get($feed, 'oembed_image_failed', false);
 
+        // Only inline mode plays in the grid; a poster can't offer sizes, so the others show it as an image.
+        $show_video_player = $media_type === 'VIDEO' && strpos((string) $media_url, '.mp4') !== false
+            && (empty($thumbnail_url) || Arr::get($template_meta, 'post_settings.display_mode') === 'inline');
+        $local_image = $media_type === 'IMAGE' ? $media_url : $thumbnail_url;
+        // The first tile is often the largest paint, and masonry tiles without a height shift when loaded late.
+        $lazy_poster = $index !== 0 && $layout_type !== 'masonry';
+        $use_responsive_image = $display_optimize_image === 'true' && !$show_video_player;
+        $responsive_image = InstagramHelper::getResponsiveImage($use_responsive_image ? $local_image : '', $template_meta, $media_type !== 'VIDEO' || $lazy_poster);
+        // Browsers lay out sizes="auto" images 3000px wide unless given a width, and a cached stylesheet may lack it.
+        $image_style = strpos($responsive_image['sizes'], 'auto') === 0 ? 'width:100%' : '';
+        // Only masonry tiles take their height from the image.
+        $image_size = $layout_type === 'masonry' && $display_optimize_image === 'true' ? InstagramHelper::getLocalImageSize($local_image) : null;
+        if ($image_size) {
+            // Not width and height: WordPress then adds sizes="auto" and loading hints to the image.
+            $image_style = 'aspect-ratio:' . $image_size['width'] . '/' . $image_size['height'];
+        }
+
         $app = App::getInstance();
         $app->view->render('public.feeds-templates.instagram.elements.media', [
             'feed'          => $feed,
@@ -76,7 +93,12 @@ class InstagramTemplateHandler
             'placeholder_img_class' => $this->getPlaceholderImgClass($display_optimize_image, $media_url),
             'animation_img_class' => $this->getAnimationImgClass($display_optimize_image, $media_url, $layout_type),
             'index'         => $index,
-            'display_optimize_image' => $display_optimize_image
+            'display_optimize_image' => $display_optimize_image,
+            'lazy_poster' => $lazy_poster,
+            'show_video_player' => $show_video_player,
+            'responsive_image' => $responsive_image,
+            'image_style' => $image_style,
+            'image_size' => $image_size
         ]);
     }
 
@@ -127,10 +149,12 @@ class InstagramTemplateHandler
         }
 
         $avatar_url = Arr::get($template_meta, '_header_data.avatar_url', '');
+        // Only the plugin's own placeholder names its account, so the script never swaps a real photo.
+        $placeholder_account = $avatar_url === $this->getPlaceholderAvatar() ? Arr::get($template_meta, 'header_settings.account_to_show', '') : '';
         ?>
         <div class="wpsr-ig-post-author">
             <?php if (!empty($avatar_url)) { ?>
-                <img class="wpsr-ig-post-author-avatar" src="<?php echo esc_url($avatar_url); ?>" alt="<?php echo esc_attr($username); ?>" loading="lazy" />
+                <img class="wpsr-ig-post-author-avatar" <?php if ($placeholder_account) { ?>data-placeholder_account="<?php echo esc_attr($placeholder_account); ?>" <?php } ?>src="<?php echo esc_url($avatar_url); ?>" alt="<?php echo esc_attr($username); ?>" loading="lazy" />
             <?php } ?>
             <div class="wpsr-ig-post-author-details">
                 <span class="wpsr-ig-post-author-name"><?php echo esc_html($username); ?></span>
@@ -292,6 +316,11 @@ class InstagramTemplateHandler
             }
         }
 
+        return $this->getPlaceholderAvatar();
+    }
+
+    private function getPlaceholderAvatar()
+    {
         return WPSOCIALREVIEWS_URL . 'assets/images/template/review-template/placeholder-image.png';
     }
 

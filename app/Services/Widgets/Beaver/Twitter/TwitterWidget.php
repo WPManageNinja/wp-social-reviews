@@ -58,7 +58,7 @@ FLBuilder::register_module('WPSR_Fl_Twitter_Module', array(
                     'template_id'  => array(
                         'type'         => 'select',
                         'label'        => __( 'Select a Template', 'wp-social-reviews' ),
-                        'options'      => Helper::getTemplates(['twitter'])
+                        'options'      => Helper::getEditorTemplates(['twitter'])
                     ),
                 )
             )

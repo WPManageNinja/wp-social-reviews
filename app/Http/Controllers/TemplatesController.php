@@ -27,7 +27,7 @@ class TemplatesController extends Controller
 
     public function __construct(Application $app)
     {
-        $this->app = $app;
+        parent::__construct($app);
     }
 
     /**
@@ -50,6 +50,12 @@ class TemplatesController extends Controller
                 : 'wpsr_social_chats';
         } else {
             $modifiedPostType = $this->postType;
+        }
+
+        if (!PermissionManager::currentUserCanManagePostType($modifiedPostType)) {
+            return $this->sendError([
+                'message' => __('You do not have permission to view these items.', 'wp-social-reviews')
+            ], 403);
         }
 
         $search = sanitize_text_field($request->get('search', ''));
@@ -187,11 +193,11 @@ class TemplatesController extends Controller
 
 
             if ($templateConfig) {
-                update_post_meta($templateId, '_wpsr_template_config', $templateConfig);
+                update_post_meta($templateId, '_wpsr_template_config', wp_slash($templateConfig));
             }
 
             if ($feed_template_style_meta) {
-                update_post_meta($templateId, '_wpsr_template_styles_config', $feed_template_style_meta);
+                update_post_meta($templateId, '_wpsr_template_styles_config', wp_slash($feed_template_style_meta));
             }
 
             if (count($ids) === 1) {

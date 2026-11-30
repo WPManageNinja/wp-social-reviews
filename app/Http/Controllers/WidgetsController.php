@@ -125,7 +125,7 @@ class WidgetsController extends Controller
             $widgetConfig = get_post_meta($widget['ID'], '_wpsr_template_config', true);
 
             if ($widgetConfig) {
-                update_post_meta($widgetId, '_wpsr_template_config', $widgetConfig);
+                update_post_meta($widgetId, '_wpsr_template_config', wp_slash($widgetConfig));
             }
 
             if (count($ids) === 1) {

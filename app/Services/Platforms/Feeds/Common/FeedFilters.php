@@ -350,14 +350,19 @@ class FeedFilters
                     
                     $default_media = $mediaManager->getPlatformRemoteUri($feed);
                     $thumbnail_url = $mediaManager->getThumbnailUrl($feed);
+                    $remote_until_local = $mediaManager->usesRemoteUntilLocal();
 
-                    if(empty($thumbnail_url) && Arr::get($imageSettings, 'optimized_images') === 'true' && (Arr::get($feed, 'media_type') === 'VIDEO' || Arr::get($feed, 'children.data.0.media_type') === 'VIDEO')) {
+                    if ($remote_until_local && $media_type === 'VIDEO') {
+                        $thumbnail_url = $mediaManager->getSavedImageUri($feed) ?: $thumbnail_url;
+                    }
+
+                    if(!$remote_until_local && empty($thumbnail_url) && Arr::get($imageSettings, 'optimized_images') === 'true' && (Arr::get($feed, 'media_type') === 'VIDEO' || Arr::get($feed, 'children.data.0.media_type') === 'VIDEO')) {
                         continue;
                     }
 
                     $optimized_image = Arr::get($imageSettings, 'optimized_images');
                     $account_id = null;
-                    $feed['has_carousel']  = (Arr::get($imageSettings, 'optimized_images') === 'false' && Arr::get($feed, 'media_type') === 'CAROUSEL_ALBUM');
+                    $feed['has_carousel']  = ((Arr::get($imageSettings, 'optimized_images') === 'false' || $remote_until_local) && Arr::get($feed, 'media_type') === 'CAROUSEL_ALBUM');
                     $feed['media_name'] = Arr::get($feed, 'media_type');
                     $feed['media_type'] = $media_type;
                     $feed['media_url']  = $media_url;
@@ -374,7 +379,10 @@ class FeedFilters
                         } elseif ($this->platform == 'youtube') {
                             $account_id = Arr::get($feed, 'snippet.channelId', '');
                         }
-                        $feed['user_avatar'] = $imageOptimizationObj->getLocalHeaderUrl( $account_id ,'avatars' );
+                        $local_avatar = $imageOptimizationObj->getLocalHeaderUrl( $account_id ,'avatars' );
+                        if ($local_avatar || !$remote_until_local) {
+                            $feed['user_avatar'] = $local_avatar;
+                        }
                     }
                     $mediaUrl = Arr::get($feed, 'media_url');
                     if($this->platform == 'facebook_feed' && $feed_type == 'event_feed' && $optimized_image != "true" && !isset($mediaUrl) ) {

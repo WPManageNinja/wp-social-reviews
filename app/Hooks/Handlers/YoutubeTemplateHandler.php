@@ -114,8 +114,13 @@ class YoutubeTemplateHandler
             wp_send_json_error(['message' => __('Security validation failed.', 'wp-social-reviews')], 403);
         }
 
-        $feedId     = Arr::get($_REQUEST, 'feedId'); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- nonce verified above
+        $feedId     = Arr::get($_REQUEST, 'feedId', ''); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- nonce verified above
+        $feedId     = is_scalar($feedId) ? sanitize_text_field(wp_unslash((string) $feedId)) : '';
         $templateId = absint(Arr::get($_REQUEST, 'templateId')); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- nonce verified above
+
+        if ($feedId === '') {
+            wp_send_json_error(['message' => __('Invalid feed.', 'wp-social-reviews')], 400);
+        }
 
         $app = App::getInstance();
         $shortcodeHandler = new ShortcodeHandler();

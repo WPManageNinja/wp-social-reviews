@@ -4,7 +4,7 @@ Tags: Customer Reviews, Google Reviews, Social Reviews, Social Feeds,  Instagram
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 4.5.1
+Stable tag: 4.5.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -336,6 +336,22 @@ If you like this plugin, please give us [5 stars](https://wordpress.org/plugins/
 
 == Changelog ==
 
+4.5.2 ( Date: November 27, 2026 )
+- Improved Instagram feeds to show posts right away while optimized images are still being saved.
+- Improved Instagram feeds to load smaller images for small tiles, so pages load faster.
+- Improved new installs to save optimized images as WebP when the server supports it.
+- Improved keyboard navigation in feed popups.
+- Improved sliders to respect the visitor's "reduce motion" setting.
+- Fixed feeds flashing white for a moment when the page loads.
+- Fixed optimized images being deleted on the first Advanced Settings save.
+- Fixed Instagram author photos not showing until the page was reloaded.
+- Fixed Instagram carousel videos in the popup having no play controls.
+- Fixed Instagram masonry layouts jumping while images load.
+- Fixed feed popups breaking click actions added by other plugins.
+- Fixed "Read More" cutting off words in review previews in the editor.
+- Fixed QR code downloads not working. (Pro)
+- Fixed issues identified during the internal security audit.
+
 4.5.1 ( Date: November 20, 2026 )
 - Added a "Show Only These Posts" filter for Facebook feeds. Paste post, video or reel links or IDs to show only those posts. (Pro)
 - Added System Admin Tools to the settings, with Cron Job Monitor, Connected Platforms, Database Health and Data Cleanup pages.
@@ -643,105 +659,5 @@ If you like this plugin, please give us [5 stars](https://wordpress.org/plugins/
 - Resolved "Load More" issue in reviews (Pro)
 - Fixed Instagram account feed video media URL issue.
 - Removed Skype from the chat widget due to Microsoft discontinuing support for Skype integration
-
-3.16.2 ( Date: 11 March, 2025 )
-- Improve data escaping and overall plugin security.
-- Restricted direct access to plugin upload directory for better protection.
-- Improved Queries performance
-
-3.16.1 ( Date: 19 February, 2025 )
-- Fixed a critical issue where the sort() function was incorrectly applied to a string instead of an array in the Facebook Helper.
-
-3.16.0 ( Date: 18 February, 2025 )
-- Introduced 4:5 aspect ratio for Instagram feed images.
-- Improved Facebook Feed Template responsiveness to ensure optimal display across devices.
-- Fixed an issue causing unknown Facebook API error messages.
-- Fixed image resizing issue where only the first feed template was processing images, while other templates were not resizing them correctly. Now, all templates handle image resizing properly.
-- Addressed missing Instagram video display problems.
-- Fixed YouTube feed image size modifications not applying correctly when using add_filter.
-- Updated Twitter/X official logo.
-- Fixed Facebook feed alt tag empty issue to improve accessibility.
-- Ensured Read More/Read Less truncates HTML content correctly.
-- Refactored Avatar & Cover assignments to prevent undefined key issues.
-- Fixed Instagram video carousel album thumbnail visibility issues.
-
-3.15.1 ( Date: 05 December, 2024 )
-- PHP Fatal Error caused by missing 'Optimize Images' table.
-- Issue with the 'Template Source Empty' error displaying incorrectly.
-
-3.15.0 ( Date: 04 December, 2024 )
-- Action Required: If you have a personal account connection, please reconnect your account before December 2024 after updating to version 3.15.0 or higher. [Learn more](# "Learn more")
-– Added Optimize Images settings option in Settings -> Advanced Settings -> Optimize Reviews Image Settings. This feature automatically stores local copies of Reviews images on your server.
-– Added Optimize Images settings option in Settings -> Feed Platforms -> YouTube Settings. This feature automatically stores local copies of YouTube feed images on your server.
-– Added YouTube Feed GDPR compliant settings option in Settings -> Advanced Settings.
-– Added Optimize Images reset option in Settings -> Feed Platforms -> YouTube Settings.
-– Added Optimize Image resolution settings option in Template Editor -> Feed/Settings -> Images Resolution.
-- Added an option to configure pre-filled messages for WhatsApp.
-- Added an address field option for schema snippets.
-- Added the ability to reorder chat widget channels.
-- Improved support for collecting language-specific reviews from Tripadvisor and Booking reviews.
-- Fixed an issue with Instagram feed accessibility.
-- Fixed an issue with Fluent Forms business info display.
-- Fixed a TikTok feed filter issue on mobile devices.
-- Fixed TikTok popup responsiveness issues.
-- Fixed responsive styling for reviews header ratings.
-- Fixed the disappearing date styling option for review platforms.
-- Fixed empty business info appearing in Google Reviews configuration.
-- Fixed a dependency issue with the widget for the wp-block-editor.
-
-3.14.2 ( Date: 07 October, 2024 )
-- Fixed unknown error message display issue
-- Fixed reviews rating icon color display issue
-- Remove unnecessary animated bg class from free version
-- Fixed optimize profile photo invalid url issue
-
-3.14.1 ( Date: 23 September, 2024 )
-- Resolved an issue where database tables were not being created for subsites if the wp social ninja was installed after the subsites were created. Tables will now correctly generate for both the main site and all subsites, regardless of installation time.
-- Preloader in feed templates not disappearing after storing images locally has been resolved. Preloader now correctly disappears after images are successfully stored.
-- Fixed PHP 8.3 compatibility issue, which caused a fatal error due to a null argument being passed to array_keys() in the ShortcodeHandler.php file.
-- Corrected the issue with the "Filter Number of Feeds to Display" limit for feeds, ensuring that the specified limit now works as intended.
-- Addressed an issue with the feed display limit, ensuring it now functions correctly.
-- Fixed post URL popup and redirection issue in Facebook feed template.
-
-3.14.0 ( Date: 18 September, 2024 )
-- Added Optimize Images settings option in Settings -> Feed Platforms -> Facebook,TikTok Settings. This feature automatically stores local copies of Facebook,TikTok feed images on your server.
-– Added Facebook,TikTok Feed GDPR compliant settings option in Settings -> Advanced Settings.
-– Added Optimize Images reset option in Settings -> Feed Platforms -> Facebook,TikTok Settings.
-– Added Optimize Image resolution settings option in Template Editor -> Feed -> Images Resolution.
-– Added a warning notice in the wp social ninja admin area to alert you about critical issues with your Facebook,TikTok Feed and Facebook Reviews.
-– Added Email notification alerts for critical Facebook,TikTok Feed and Facebook Reviews issues. You will receive an email notification if there’s an unresolved issue with an Facebook,TikTok feed or Facebook Reviews on your website.
-- Fixed the review rating problem so you see the exact rating every time.
-- Fixed the Instagram feed animation issue so that images of different sizes and resolutions display perfectly on the screen.
-- Fixed the problem of missing Instagram videos - now all videos will be shown properly.
-- Improved Instagram image optimization by fixing the issue with multiple avatar downloads and ensuring images load from local storage.
-- Fixed the Instagram videos display issue in the free version so videos can now play directly from the template.
-
-3.13.1 ( Date: 03 April, 2024 )
-- Resolved Facebook Pages and Instagram accounts connectivity problems.
-- Fixed the string translation issue in the editor.
-
-3.13.0 ( Date: 12 March, 2024 )
-- Added TikTok Feed
-– Introduced TikTok Feed Elementor Widget
-– Introduced TikTok Feed Oxygen Widget
-– Introduced TikTok Feed Beaver Widget
-- Fixed chat widget query limit issue
-- Chat widget improvements
-- Fixed Airbnb reviews fetching issue
-- Addressed ${var} deprecation issue in PHP 8.2
-- Addressed translation text issue in editor panel
-
-3.12.1 ( Date: 11 December, 2023 )
-- Fixed the scrollbar issue in the feed popup.
-- Fixed review load more button html closing tag issue
-
-3.12.0 ( Date: 27 November, 2023 )
-- Improved overall accessibility across the plugin.
-- Added WP date option switcher for Facebook feed.
-- Addressed Google Business Profile (GBP) locations limit issue.
-- Resolved Facebook pages limit issue.
-- Added support for selecting any post type pages in the chat widget.
-- Exclude all unlisted videos from the YouTube feed.
-- Resolved Reviews are automatically removed when they are deleted from Facebook or Google.
 
 [See changelog for all versions.](https://docs.wpsocialninja.com/guide/troubleshooting-support/change-log.html)

@@ -1,5 +1,11 @@
 import { DarkModeMixin } from './DarkModeMixin';
 
+const wpsrEscapeAttr = (value) => String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+
 /**
  * Platform icon URLs and markup, with dark-mode variants.
  */
@@ -71,7 +77,7 @@ export const PlatformIconMixin = {
          */
         getPlatformIconHtml(platform, cssClass = 'wpsr_platfrom_mini') {
             const iconUrl = this.getPlatformIcon(platform);
-            return `<img src="${iconUrl}" class="${cssClass}" alt="${platform}" />`;
+            return `<img src="${wpsrEscapeAttr(iconUrl)}" class="${cssClass}" alt="${wpsrEscapeAttr(platform)}" />`;
         },
         
         /**

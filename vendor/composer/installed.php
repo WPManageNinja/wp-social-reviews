@@ -3,11 +3,11 @@
         'name' => 'wpfluent/wpfluent',
         'pretty_version' => 'dev-develop',
         'version' => 'dev-develop',
-        'reference' => '21bfaf8dd5608b8c86746321a43d64d938e7219e',
+        'reference' => 'a476de385845d05624bcea11038463345f6d0eec',
         'type' => 'project',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
-        'dev' => true,
+        'dev' => false,
     ),
     'versions' => array(
         'wpfluent/framework' => array(
@@ -22,7 +22,7 @@
         'wpfluent/wpfluent' => array(
             'pretty_version' => 'dev-develop',
             'version' => 'dev-develop',
-            'reference' => '21bfaf8dd5608b8c86746321a43d64d938e7219e',
+            'reference' => 'a476de385845d05624bcea11038463345f6d0eec',
             'type' => 'project',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),

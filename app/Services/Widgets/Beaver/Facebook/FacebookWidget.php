@@ -57,7 +57,7 @@ FLBuilder::register_module('WPSR_Fl_Facebook_Module', array(
                     'template_id'  => array(
                         'type'         => 'select',
                         'label'        => __( 'Select a Template', 'wp-social-reviews' ),
-                        'options'      => Helper::getTemplates(['facebook_feed'])
+                        'options'      => Helper::getEditorTemplates(['facebook_feed'])
                     ),
                 )
             )

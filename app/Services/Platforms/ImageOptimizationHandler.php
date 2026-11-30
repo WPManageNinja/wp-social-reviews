@@ -151,6 +151,10 @@ class ImageOptimizationHandler extends BaseImageOptimizationHandler
                 }
             }
 
+            if ($this->platform === 'instagram') {
+                $feedIds = $this->getSavedFeedIds($feeds, Arr::get($feedConfigs, 'feed_settings.post_settings.resolution', 'full'));
+            }
+
             $header = Arr::get($feedConfigs, 'dynamic.header');
             $accountId = Arr::get($feedConfigs, 'feed_settings.header_settings.account_to_show');
 
@@ -202,8 +206,56 @@ class ImageOptimizationHandler extends BaseImageOptimizationHandler
                 'account_id'  => $account_id
             ];
 
+            if ($this->platform === 'instagram') {
+                $account_ids[] = Arr::get($formattedMeta, 'feed_settings.header_settings.account_to_show');
+                $resizedImages['saved_avatars'] = $this->getSavedAvatarIds(array_intersect(array_keys($connected_ids), $account_ids));
+            }
+
             echo wp_json_encode($resizedImages);
         }
+    }
+
+    /**
+     * The posts whose image in this size is on disk; a failed or postponed save leaves a post out.
+     *
+     * @param array  $feeds
+     * @param string $image_size
+     * @return array
+     */
+    public function getSavedFeedIds($feeds, $image_size)
+    {
+        $upload_dir = $this->getUploadDir($this->platform);
+        $ids = [];
+
+        foreach ($feeds as $feed) {
+            $id = Arr::get((array) $feed, 'id');
+            $user_name = Arr::get((array) $feed, 'username');
+            if (empty($id) || empty($user_name)) {
+                continue;
+            }
+
+            if (file_exists($upload_dir . '/' . $user_name . '/' . $id . '_' . $image_size . '.' . $this->image_format)) {
+                $ids[] = (string) $id;
+            }
+        }
+
+        return $ids;
+    }
+
+    /**
+     * The accounts whose profile photo is on disk, whenever it was saved.
+     *
+     * @param array $account_ids
+     * @return array
+     */
+    public function getSavedAvatarIds($account_ids)
+    {
+        $upload_dir = $this->getUploadDir($this->platform);
+        $saved = array_filter($account_ids, function ($account_id) use ($upload_dir) {
+            return file_exists($upload_dir . '/' . $account_id . '.' . $this->image_format);
+        });
+
+        return array_map('strval', array_values($saved));
     }
 
     public function platformHeaderLogo($header, $accountId)
@@ -392,7 +444,7 @@ class ImageOptimizationHandler extends BaseImageOptimizationHandler
                 }
                 return $default_media;
             }
-            if($media_name == 'VIDEO' && !empty($thumbnail_url)) {
+            if(($media_name == 'VIDEO' || $media_type == 'VIDEO') && !empty($thumbnail_url)) {
                 return $thumbnail_url;
             }
         } else if($this->platform == 'facebook_feed') {
@@ -454,14 +506,12 @@ class ImageOptimizationHandler extends BaseImageOptimizationHandler
         if(!empty($userName)) {
             if ($this->platform === 'youtube'){
                 (new OptimizeImage())->deleteMediaByPlatform($this->platform);
-                $uploadDir = $this->getUploadDir($this->platform) . '/' . $userName;
                 $cacheHandler->clearCache();
             } else {
                 (new OptimizeImage())->deleteMediaByUserName($userName, $this->platform);
-                $uploadDir = $this->getUploadDir($this->platform) . '/' . $userName;
                 $cacheHandler->clearCacheByAccount($userId);
             }
-            $this->deleteDirectory($uploadDir, $image_id);
+            $this->deleteDirectory($this->platform, $userName, $image_id);
         }
     }
 
@@ -511,22 +561,21 @@ class ImageOptimizationHandler extends BaseImageOptimizationHandler
                 $userName = Arr::get($account, 'channel_id', '');
                 $image_id = $userName;
             }
-            if (!empty($account) && $this->platform === $platform) {
+            if (!empty($userName) && $this->platform === $platform) {
                 if ($platform === 'youtube'){
                     (new OptimizeImage())->deleteMediaByPlatform($platform);
-                    $uploadDir = $this->getUploadDir($platform) . '/' . $userName;
                 } else {
                     (new OptimizeImage())->deleteMediaByUserName($userName, $platform);
-                    $uploadDir = $this->getUploadDir($platform) . '/' . $userName;
                 }
-                $this->deleteDirectory($uploadDir, $image_id);
+                $this->deleteDirectory($platform, $userName, $image_id);
             }
         }
     }
 
-    public function deleteDirectory($dir, $image_id)
+    public function deleteDirectory($platform, $userName, $image_id)
     {
-        if (!is_dir($dir)) {
+        $dir = $this->resolveAccountDir($platform, $userName);
+        if (!$dir || !is_dir($dir)) {
             return false;
         }
 
@@ -539,7 +588,7 @@ class ImageOptimizationHandler extends BaseImageOptimizationHandler
     private function deleteDirectoryContents($dir)
     {
         foreach (glob($dir . '/*') as $item) {
-            if (is_dir($item)) {
+            if (is_dir($item) && !is_link($item)) {
                 $this->deleteDirectoryContents($item);
                 // Use WordPress filesystem method instead of direct rmdir()
                 $wp_filesystem = $this->getWpFilesystem();
@@ -560,6 +609,12 @@ class ImageOptimizationHandler extends BaseImageOptimizationHandler
 
     private function deleteImagesOutside($dir, $image_id)
     {
+        // Every filename starts with an empty string.
+        $image_id = (string) $image_id;
+        if ($image_id === '') {
+            return;
+        }
+
         $parentDir = dirname(rtrim($dir, '/')) . '/';
 
         foreach (glob($parentDir . '*') as $item) {

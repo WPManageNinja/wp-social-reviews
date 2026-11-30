@@ -102,6 +102,10 @@ class InstagramFeed extends BaseFeed
         $this->updateVerificationConfigs($accountArgs);
         $this->setGlobalSettings();
 
+        // Reload: the verification request's hook already cleared platform_data_deleted, and the stale copy would restore it.
+        $this->errorManager = new PlatformErrorManager($this->platform);
+        $this->errorManager->removeErrors('connection', $accountArgs);
+
         foreach ($accountArgs as $account) {
             $userId = Arr::get($account, 'user_id');
             if ($userId) {
@@ -714,7 +718,7 @@ class InstagramFeed extends BaseFeed
         }
 
         $encodedMeta        = json_encode($format_feed_settings, JSON_UNESCAPED_UNICODE);
-        update_post_meta($postId, '_wpsr_template_config', $encodedMeta);
+        update_post_meta($postId, '_wpsr_template_config', wp_slash($encodedMeta));
 
         $this->cacheHandler->clearPageCaches($this->platform);
         wp_send_json_success([
@@ -864,7 +868,11 @@ class InstagramFeed extends BaseFeed
         $optimized_images = Arr::get($global_settings, 'global_settings.optimized_images', 'false');
         if($optimized_images == 'true' && !empty($headerDetails)){
             $imageOptimizationObj =  new ImageOptimizationHandler('instagram');
-            $headerDetails['user_avatar'] = $imageOptimizationObj->getLocalHeaderUrl($accountToShow,'avatars');
+            $localAvatar = $imageOptimizationObj->getLocalHeaderUrl($accountToShow,'avatars');
+            // With GDPR on, the remote avatar must not stand in for a missing local one.
+            if ($localAvatar || Arr::get($advanceSettings, 'has_gdpr', 'false') === 'true') {
+                $headerDetails['user_avatar'] = $localAvatar;
+            }
         }
         return [
             'header_details'    => $headerDetails
@@ -893,12 +901,14 @@ class InstagramFeed extends BaseFeed
 
     public function updateCachedFeeds($caches)
     {
-        $this->cacheHandler->clearPageCaches($this->platform);
         $connectedAccounts = (new Common())->findConnectedAccounts();
+        $headers = [];
+        $updated = false;
         foreach ($connectedAccounts as $accountId => $accountDetails) {
             $instagramApiUrl = $this->getHeaderApiUrl($accountDetails, 'header');
             $headerDetails   = (new Common())->makeRequest($instagramApiUrl);
-            if ($headerDetails) {
+            $headers[$accountId] = $headerDetails;
+            if ($headerDetails && !(new Common())->instagramError($headerDetails)) {
                 $connectedAccounts[$accountId]['user_avatar'] = Arr::get($headerDetails, 'profile_picture_url', '');
             }       
         }
@@ -930,15 +940,14 @@ class InstagramFeed extends BaseFeed
                             continue;
                         }
 
-                        $instagramApiUrl = $this->getHeaderApiUrl($accountDetails, 'header');
-
-                        $headerDetails   = (new Common())->makeRequest($instagramApiUrl);
+                        $headerDetails   = $headers[$accountId];
 
                         $headerCacheName = 'user_account_header_' . $accountId;
-                        if (!(new Common())->instagramError($headerDetails)) {
+                        if (!empty($headerDetails) && !(new Common())->instagramError($headerDetails)) {
                             $headerDetails = $this->formatHeaderDetails($headerDetails);
                             if(!empty($headerDetails)){
                                 $this->cacheHandler->createCache($headerCacheName, $headerDetails);
+                                $updated = true;
                             }
                             $this->errorManager->removeErrors('connection', $accountDetails);
                         } else {
@@ -960,6 +969,7 @@ class InstagramFeed extends BaseFeed
                                 $resultWithoutComments);
                             if(!empty($resultWithComments)){
                                 $this->cacheHandler->createCache($feedCacheName, $resultWithComments);
+                                $updated = true;
                             }
                             $this->errorManager->removeErrors('connection', $accountDetails);
 
@@ -997,12 +1007,18 @@ class InstagramFeed extends BaseFeed
                             $feedResponse = $hashtagFeed->makeRequestToGetNewData($feedCacheName, $hashtagId, $hashtagType, $accountDetails);
                         }
                         if (!empty($feedResponse)) {
+                            $updated = $updated || !Arr::get($feedResponse, Arr::get($accountDetails, 'username') . '.error');
                             $this->updateVerificationErrorStatus($accountId, $connectedAccounts);
                             $this->errorManager->removeErrors('connection', $accountDetails);
                         }
                     }
                 }
             }
+        }
+
+        // After the new data is stored, or a page cached in between keeps the old feed.
+        if ($updated) {
+            $this->cacheHandler->clearPageCaches($this->platform);
         }
     }
 
@@ -1067,7 +1083,7 @@ class InstagramFeed extends BaseFeed
                 'global_settings' => [
                     'expiration'        => 60*60*6,
                     'caching_type'      => 'background',
-                    'optimized_images'  => 'false'
+                    'optimized_images'  => 'true'
                 ]
             ];
             update_option($option_name, $args);

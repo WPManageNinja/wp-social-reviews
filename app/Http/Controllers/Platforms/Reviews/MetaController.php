@@ -321,7 +321,7 @@ class MetaController extends Controller
         }
 
         $encodedMeta = json_encode($formattedMeta, JSON_UNESCAPED_UNICODE);
-        update_post_meta($templateId, '_wpsr_template_config', $encodedMeta);
+        update_post_meta($templateId, '_wpsr_template_config', wp_slash($encodedMeta));
 
         $platforms = Arr::get($formattedMeta, 'platform', []);
         $platforms = implode(',', $platforms);

@@ -1,6 +1,6 @@
 <template>
   <div class="wpsr-review-content-modal-wrap">
-    <p class="wpsr-text-modal-content" dir="auto" v-html="truncatedContent"></p>
+    <p class="wpsr-text-modal-content" dir="auto" v-html="sanitizeHtml(truncatedContent)"></p>
     <a
         v-if="isTextTruncated"
         href="#"
@@ -28,7 +28,7 @@
       </template>
       <div class="wpsr-review-content-modal-body">
         <h3 v-if="title" dir="auto">{{title}}</h3>
-        <p v-if="content" dir="auto" v-html="content"></p>
+        <p v-if="content" dir="auto" v-html="sanitizeHtml(content)"></p>
       </div>
       <div class="wpsr-review-content-modal-footer">
         <div class="wpsr-reviewer-details">

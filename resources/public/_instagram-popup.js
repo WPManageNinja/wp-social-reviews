@@ -1,4 +1,4 @@
-import {checkBFScrollbar, formatText} from './helper';
+import {checkBFScrollbar, escapeHtml, escapeHtmlAttr, formatText, wpsrEscapeUrl, wpsrHtmlToText, wpsrDisablePopupEdges, wpsrFocusPopupButton, wpsrShowPopup} from './helper';
 
 let $ = jQuery;
 let templateId = null;
@@ -37,19 +37,13 @@ export default {
         if (window.WPSR_InstagramFrontEndJson && window.WPSR_InstagramFrontEndJson[templateId] && window.WPSR_InstagramFrontEndJson[templateId][feedId]) {
             document.body.classList.add('wpsr-feed-popup-active');
     
-            // Get the optimized feed IDs
-            let Ids = window.wpsr_optimized_feed_ids;
-    
-            if (Ids && typeof Ids === 'object') {
-                let validateIds = Ids;
-                if (validateIds[templateId]) {
-                    try {
-                        let feedsArr = validateIds[templateId];
-                        if (feedsArr.images_data) {
-                            feedImages = feedsArr.images_data;
-                        }
-                    } catch (error) {
-                    }
+            // Images saved during this visit; the resize response is stored as text.
+            feedImages = [];
+            let response = (window.wpsr_optimized_feed_ids || {})[templateId];
+            if (response) {
+                try {
+                    feedImages = JSON.parse(String(response).match(/({[^{}]+})/)[0]).images_data || [];
+                } catch (error) {
                 }
             }
             currentFeed = window.WPSR_InstagramFrontEndJson[templateId][feedId];
@@ -67,7 +61,7 @@ export default {
         // If popup settings are available, render and append the HTML
         if (currentPopupSettings) {
             let data = this.renderPopupHtml(currentFeed, additionalSettings, currentPopupSettings);
-            parent.append(data);
+            wpsrShowPopup(parent, data);
     
             // Check the comment box height and apply scrollbar if necessary
             let commentBoxHeight = parent.find('.wpsr-feed-popup-comments-wrapper-inner').innerHeight();
@@ -75,8 +69,10 @@ export default {
                 parent.find('.wpsr-feed-popup-comments-wrapper').toggleClass('wpsr-feed-popup-scrollbar');
             }
     
-            // Auto-play the video if present
-            let video = jQuery("#wpsr-feed-popup-video");
+            // A video on a later carousel slide must not start out of sight.
+            let video = parent.find('#wpsr-feed-popup-video').filter(function () {
+                return jQuery(this).closest('.swiper-slide').index() < 1;
+            });
             if (video.length) {
                 video[0].play();
             }
@@ -86,13 +82,27 @@ export default {
     renderPagination(e, parent, templateId, feedId) {
         e.preventDefault();
 
-        parent.find('.wpsr-feed-popup-overlay').remove();
-
         this.appendFeed(parent, templateId, feedId);
         
         if( currentFeed.media_name === 'CAROUSEL_ALBUM' ) {
             this.activePopupCarousel();
         }
+    },
+    movePost(e, parent, step) {
+        let target = feedId + step;
+        if (target < 0 || target >= totalFeed) {
+            e.preventDefault();
+            return;
+        }
+
+        feedId = target;
+        this.renderPagination(e, parent, templateId, feedId);
+        this.disableEdgeButtons(parent);
+
+        wpsrFocusPopupButton(parent, step > 0 ? ['.wpsr-ig-next-btn', '.wpsr-ig-prev-btn'] : ['.wpsr-ig-prev-btn', '.wpsr-ig-next-btn']);
+    },
+    disableEdgeButtons(parent) {
+        wpsrDisablePopupEdges(parent, '.wpsr-ig-prev-btn', '.wpsr-ig-next-btn', feedId, totalFeed);
     },
     checkInstagramFeedType(e, identifier) {
         let parent = $('body');
@@ -112,26 +122,13 @@ export default {
 
         if( playMode === 'popup' ) {
             this.appendFeed($('body'), templateId, feedId);
-            if( feedId === 0 ){
-                parent.find('.wpsr-ig-prev-btn').addClass('wpsr-link-disable');
-            }
-            if( feedId === ( totalFeed - 1) ) {
-                parent.find('.wpsr-ig-next-btn').addClass('wpsr-link-disable');
-            }
+            this.disableEdgeButtons(parent);
             let $that = this;
-            $('body').off('click').on( 'click', '.wpsr-ig-next-btn', function(e) {
-                feedId++
-                $that.renderPagination(e, parent, templateId, feedId);
-                if( feedId === ( totalFeed - 1) ) {
-                    parent.find('.wpsr-ig-next-btn').addClass('wpsr-link-disable');
-                }
+            $('body').off('click.wpsrIgPopup').on( 'click.wpsrIgPopup', '.wpsr-ig-next-btn', function(e) {
+                $that.movePost(e, parent, 1);
             });
-            $('body').on( 'click', '.wpsr-ig-prev-btn', function(e) {
-                feedId--;
-                $that.renderPagination(e, parent, templateId, feedId);
-                if( feedId === 0 ){
-                    parent.find('.wpsr-ig-prev-btn').addClass('wpsr-link-disable');
-                }
+            $('body').on( 'click.wpsrIgPopup', '.wpsr-ig-prev-btn', function(e) {
+                $that.movePost(e, parent, -1);
             });
             this.activePopupCarousel();
         }
@@ -161,6 +158,13 @@ export default {
                 navigation: {
                     nextEl: '.wpsr-swiper-next',
                     prevEl: '.wpsr-swiper-prev',
+                },
+                on: {
+                    slideChange: function () {
+                        jQuery('.wpsr-feed-popup-carousel-wrapper video').each(function () {
+                            this.pause();
+                        });
+                    }
                 }
             })
         }
@@ -169,15 +173,10 @@ export default {
         return `<div class="wpsr-feed-popup-carousel-wrapper swiper-container">
                     <div class="swiper-wrapper">
                         ${ Object.keys(currentFeed.children.data).map(function (key) {
-                                let videoAttrs = '';
-                                if (currentFeed.media_url && currentFeed.media_url.includes('video_dashinit')) {
-                                    videoAttrs = 'playsinline="" controls autoplay=true preload="none"';
-                                }
-            
                                 return `<div class="swiper-slide">
-                                ${ currentFeed.children.data[key].media_type === 'IMAGE' ? `<img src="${currentFeed.children.data[key].media_url}" alt="">` : '' }
-                                ${ currentFeed.children.data[key].media_type === 'VIDEO' ? `<video id="wpsr-feed-popup-video" ${videoAttrs} poster="${currentFeed.children.data[key].thumbnail_url}">
-                                        <source src="${currentFeed.children.data[key].media_url}" type="video/mp4"></video>` : '' }
+                                ${ currentFeed.children.data[key].media_type === 'IMAGE' ? `<img src="${escapeHtmlAttr(currentFeed.children.data[key].media_url)}" alt="">` : '' }
+                                ${ currentFeed.children.data[key].media_type === 'VIDEO' ? `<video id="wpsr-feed-popup-video" playsinline="" controls preload="none" poster="${escapeHtmlAttr(currentFeed.children.data[key].thumbnail_url)}">
+                                        <source src="${escapeHtmlAttr(currentFeed.children.data[key].media_url)}" type="video/mp4"></video>` : '' }
                                 </div>`
                         }).join('') }
                     </div>
@@ -188,38 +187,40 @@ export default {
     },
     renderMedia() {
         let image_format = getWpsrImageFormat();
-        generatedUrl = optimizedImages && !currentFeed.oembed_image_failed ? `${uploadUrl}/instagram/${currentFeed.username}/${currentFeed.id}_${imageSize}.${image_format}` : currentFeed.media_url || currentFeed.default_media;
+        // A placeholder is replaced only by an image the server has confirmed saving since the page loaded.
+        let wpsrNeedsSavedImage = currentFeed.media_type !== 'VIDEO' && feedImages.includes(String(currentFeed.id)) && (!currentFeed.media_url || currentFeed.media_url.includes('placeholder'));
+        generatedUrl = optimizedImages && wpsrNeedsSavedImage && !currentFeed.oembed_image_failed ? `${uploadUrl}/instagram/${currentFeed.username}/${currentFeed.id}_${imageSize}.${image_format}` : currentFeed.media_url || currentFeed.default_media;
         
         if(!currentFeed.has_carousel && currentFeed.media_name === 'VIDEO' && currentFeed.media_type === 'IMAGE') {
-           return  `<a href="${currentFeed.permalink}" target="_blank">
-                        <img src="${generatedUrl}" alt="">
+           return  `<a href="${wpsrEscapeUrl(currentFeed.permalink)}" target="_blank">
+                        <img src="${escapeHtmlAttr(generatedUrl)}" alt="">
                      </a>`;
         }
 
         if(!currentFeed.has_carousel && (currentFeed.media_name === 'IMAGE' || currentFeed.media_name === 'CAROUSEL_ALBUM')  && currentFeed.media_type === 'IMAGE') {
-            return `<img src="${generatedUrl}" alt="${currentFeed.caption ? currentFeed.caption : ''}">`
+            return `<img src="${escapeHtmlAttr(generatedUrl)}" alt="${escapeHtmlAttr(wpsrHtmlToText(currentFeed.caption))}">`
         }
 
         if(currentFeed.media_type === 'VIDEO' ) {
             const is_administrator = window.wpsr_ajax_params.user_role;
             if(currentFeed.media_url && currentFeed.media_url.includes('.mp4')){
-                return `<video id="wpsr-feed-popup-video" playsinline="" controls autoplay=true preload="none" src="${generatedUrl}">
-                        <source src="${generatedUrl}" type="video/mp4">
+                return `<video id="wpsr-feed-popup-video" playsinline="" controls autoplay=true preload="none" src="${escapeHtmlAttr(generatedUrl)}">
+                        <source src="${escapeHtmlAttr(generatedUrl)}" type="video/mp4">
                  </video>`;
             } else {
                 let unavailableMessage = "This video is unavailable. It may contain copyrighted content and can only be viewed on Instagram.";
 
                 return  is_administrator == true
                 ? `<div class="wpsr-ig-no-video">
-                        <a href="${currentFeed.permalink}" target="_blank">
-                            <img src="${currentFeed.thumbnail_url}" alt="">
+                        <a href="${wpsrEscapeUrl(currentFeed.permalink)}" target="_blank">
+                            <img src="${escapeHtmlAttr(currentFeed.thumbnail_url)}" alt="">
                         </a>
                        <div class="wpsr-ig-notice">
                            <p><strong>This message is only visible to admins.</strong> 
                            ${unavailableMessage}</p>
                        </div>
                    </div>`
-                : `<a href="${currentFeed.permalink}" target="_blank"><img src="${currentFeed.thumbnail_url}" alt=""></a>`;
+                : `<a href="${wpsrEscapeUrl(currentFeed.permalink)}" target="_blank"><img src="${escapeHtmlAttr(currentFeed.thumbnail_url)}" alt=""></a>`;
             }
             return 
         }
@@ -242,7 +243,7 @@ export default {
                 : ``;
 
             if(currentFeed.media_url){
-                return `${info}<img src="${generatedUrl}" alt="${currentFeed.caption ? currentFeed.caption : ''}">`;
+                return `${info}<img src="${escapeHtmlAttr(generatedUrl)}" alt="${escapeHtmlAttr(wpsrHtmlToText(currentFeed.caption))}">`;
             }
             return
         }
@@ -256,22 +257,22 @@ export default {
         }
 
         return currentPopupSettings.display_profile_photo === 'true' ?
-            `<a class="wpsr-feed-popup-user-photo" href="https://www.instagram.com/${currentFeed.username}" target="_blank" title="${currentFeed.username}">
-              ${ image ? `<img src="${image}" />` : `<img src="${additionalSettings.assets_url}/images/template/review-template/placeholder-image.png" />`}
+            `<a class="wpsr-feed-popup-user-photo" href="https://www.instagram.com/${escapeHtmlAttr(currentFeed.username)}" target="_blank" title="${escapeHtmlAttr(currentFeed.username)}">
+              ${ image ? `<img src="${escapeHtmlAttr(image)}" />` : `<img src="${additionalSettings.assets_url}/images/template/review-template/placeholder-image.png" />`}
             </a>` : '';
     },
     renderUsername() {
         return ( currentFeed.username && currentPopupSettings.display_username === 'true' ) ?
             `<div class="wpsr-feed-popup-user-name" dir="auto">
-                  <a href="https://www.instagram.com/${currentFeed.username}" target="_blank" title="${currentFeed.username}">${currentFeed.username}</a>
+                  <a href="https://www.instagram.com/${escapeHtmlAttr(currentFeed.username)}" target="_blank" title="${escapeHtmlAttr(currentFeed.username)}">${escapeHtml(currentFeed.username)}</a>
             </div>` : '';
     },
     renderDate() {
         return (currentPopupSettings.display_date === 'true' && currentFeed.timestamp ) ?
             `<div class="wpsr-feed-popup-statistics-date">
-                ${ typeof currentFeed.like_count !== 'undefined' ? `<span dir="auto">${currentFeed.like_count} ${ ' ' } ${window.wpsr_ajax_params.likes}</span>` : '' }  
-                <a href="${ currentFeed.permalink }" target="_blank">
-                    <time datetime="${ currentFeed.time_ago }" title="${ currentFeed.time_ago }">${ currentFeed.time_ago  }</time>
+                ${ typeof currentFeed.like_count !== 'undefined' ? `<span dir="auto">${escapeHtml(String(currentFeed.like_count))} ${ ' ' } ${window.wpsr_ajax_params.likes}</span>` : '' }  
+                <a href="${wpsrEscapeUrl(currentFeed.permalink)}" target="_blank">
+                    <time datetime="${escapeHtmlAttr(currentFeed.time_ago)}" title="${escapeHtmlAttr(currentFeed.time_ago)}">${escapeHtml(currentFeed.time_ago)}</time>
                 </a>
             </div>` : '';
     },
@@ -290,13 +291,13 @@ export default {
                ${ currentPopupSettings.display_caption === 'true' ?
                   `<div class="wpsr-feed-popup-comment-text" dir="auto">
                     ${ additionalSettings.feed_type !== 'hashtag_feed' && typeof currentFeed.username !== undefined ?
-                        `<a href="https://www.instagram.com/${currentFeed.username}" target="_blank" title="${currentFeed.username}">${currentFeed.username}</a>` : ``
+                        `<a href="https://www.instagram.com/${escapeHtmlAttr(currentFeed.username)}" target="_blank" title="${escapeHtmlAttr(currentFeed.username)}">${escapeHtml(currentFeed.username)}</a>` : ``
                     }
                     <p>${formatText( currentFeed.caption, 'https://www.instagram.com/explore/tags/' )}</p>
                   </div>                     
                   ${ (typeof currentFeed.time_ago !== undefined && currentPopupSettings.display_date === 'true' && currentFeed.time_ago) ?
                       `<div class="wpsr-feed-popup-comment-meta">
-                       <time datetime="${currentFeed.time_ago}" title="${currentFeed.time_ago}">${currentFeed.time_ago}</time>
+                       <time datetime="${escapeHtmlAttr(currentFeed.time_ago)}" title="${escapeHtmlAttr(currentFeed.time_ago)}">${escapeHtml(currentFeed.time_ago)}</time>
                       </div>` : ''
                   }
                   ` : ''
@@ -312,13 +313,13 @@ export default {
                     <div class="wpsr-feed-popup-comment-text" dir="auto">
                        
                        ${ comments[key].username !== undefined ?
-                           `<a href="https://www.instagram.com/${comments[key].username}" target="_blank" title="${comments[key].username}">${comments[key].username}</a>` : ``
+                           `<a href="https://www.instagram.com/${escapeHtmlAttr(comments[key].username)}" target="_blank" title="${escapeHtmlAttr(comments[key].username)}">${escapeHtml(comments[key].username)}</a>` : ``
                        }
                         <p>${formatText( comments[key].text, 'https://www.instagram.com/explore/tags/' )}</p>
                     </div>
                 ${ ( currentPopupSettings.display_date === 'true' && comments[key].time_ago ) ?
                     `<div class="wpsr-feed-popup-comment-meta">
-                        <time datetime="${comments[key].time_ago}" title="${ comments[key].time_ago }">${ comments[key].time_ago }</time>
+                        <time datetime="${escapeHtmlAttr(comments[key].time_ago)}" title="${escapeHtmlAttr(comments[key].time_ago)}">${escapeHtml(comments[key].time_ago)}</time>
                     </div>` : ''
                 }
             </div>
@@ -328,7 +329,7 @@ export default {
     renderCTA(currentFeed) {
       return currentPopupSettings.display_cta_btn === 'true' && !(currentFeed.shoppable_options && currentFeed.shoppable_options.show_shoppable)?
          `<div class="wpsr-feed-popup-view-post-cta">
-            <a href="${currentFeed.permalink}" target="_self">
+            <a href="${wpsrEscapeUrl(currentFeed.permalink)}" target="_self">
                 <span class="icon-instagram"></span>
                 <span>${window.wpsr_ajax_params.view_on_ig}</span>
             </a>
@@ -338,9 +339,9 @@ export default {
     renderShoppableCTA(currentFeed) {
         return currentFeed.shoppable_options && currentFeed.shoppable_options.show_shoppable ?
             `<div class="wpsr-feed-popup-view-post-cta">
-                <a class="wpsr-popup-shoppable-btn" href="${currentFeed.shoppable_options.url_settings.url}" 
+                <a class="wpsr-popup-shoppable-btn" href="${wpsrEscapeUrl(currentFeed.shoppable_options.url_settings.url)}" 
                 target="${currentFeed.shoppable_options.url_settings.open_in_new_tab ? '_blank' : ''}">
-                    ${ currentFeed.shoppable_options.url_settings.text}
+                    ${escapeHtml(currentFeed.shoppable_options.url_settings.text)}
                 </a>
             </div>` : ''
     },

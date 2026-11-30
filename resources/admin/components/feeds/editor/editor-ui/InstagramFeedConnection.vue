@@ -117,22 +117,6 @@ export default {
         const queryString = window.location.search;
         const urlParams = new URLSearchParams(queryString);
         configuration = urlParams.get('configuration');
-        
-        // Extract Instagram-specific parameters
-        let platform = urlParams.get('platform');
-        let credentials_type = urlParams.get('credentialsType');
-        let oauth_token = platform === 'google' ? urlParams.get('code') : urlParams.get('access_token');
-        let expires_in = urlParams.get('expires_in');
-        let auth_code = urlParams.get('auth_code');
-        
-        // Set Instagram parameters if they exist
-        if (oauth_token && platform === 'instagram') {
-            this.verificationData = oauth_token;
-            this.credentialsType = credentials_type;
-            this.expiresIn = expires_in;
-        } else if (auth_code && platform === 'instagram') {
-            this.verificationData = auth_code;
-        }
 
         if (!configuration) {
             const hash = window.location.hash;
@@ -140,23 +124,6 @@ export default {
             if (hashQuery) {
                 const hashParams = new URLSearchParams(hashQuery);
                 configuration = hashParams.get('configuration');
-                
-                // Also check hash params for Instagram parameters
-                if (!oauth_token && !auth_code) {
-                    platform = hashParams.get('platform');
-                    oauth_token = hashParams.get('access_token');
-                    auth_code = hashParams.get('auth_code');
-                    credentials_type = hashParams.get('credentialsType');
-                    expires_in = hashParams.get('expires_in');
-                    
-                    if (oauth_token && platform === 'instagram') {
-                        this.verificationData = oauth_token;
-                        this.credentialsType = credentials_type;
-                        this.expiresIn = expires_in;
-                    } else if (auth_code && platform === 'instagram') {
-                        this.verificationData = auth_code;
-                    }
-                }
             }
         }
         

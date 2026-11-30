@@ -484,7 +484,7 @@ class YoutubeFeed extends BaseFeed
         }
 
         $encodedMeta = json_encode($settings, JSON_UNESCAPED_UNICODE);
-        update_post_meta($postId, '_wpsr_template_config', $encodedMeta);
+        update_post_meta($postId, '_wpsr_template_config', wp_slash($encodedMeta));
         wp_send_json_success([
             'message' => __('Template Saved Successfully!!', 'wp-social-reviews'),
         ], 200);
@@ -689,11 +689,15 @@ class YoutubeFeed extends BaseFeed
         $total = $this->resolveFeedLimit($total, $feedType);
 
         $errorCacheName = 'yt_'.$feedType.'_'. $this->postId . '_error';
-        // A cached error saves a repeat API call that would fail the same way.
+        $hasStaleError  = false;
+        // A cached error saves repeat API calls until it expires; the cron never refreshes it.
         if($this->postId && $errorCacheName){
             $errorCache = $this->cacheHandler->getFeedCache($errorCacheName);
             if ($errorCache && isset($errorCache['error_message'])) {
-                return $errorCache;
+                if (!$this->cacheHandler->hasCacheExpired($errorCacheName)) {
+                    return $errorCache;
+                }
+                $hasStaleError = true;
             }
         }
 
@@ -704,6 +708,10 @@ class YoutubeFeed extends BaseFeed
                 $this->cacheHandler->createCache($errorCacheName, $apiDetails);
             }
             return $apiDetails;
+        }
+
+        if ($hasStaleError) {
+            $this->cacheHandler->deleteCache($errorCacheName);
         }
 
         $youtubeFeedApiUrl = Arr::get($apiDetails, 'api_url');
@@ -731,16 +739,29 @@ class YoutubeFeed extends BaseFeed
                 $curTotal = min($total, 50);
                 $videoLists = $this->sendApiRequest($youtubeFeedApiUrl.'maxResults='.$curTotal.'&', $feedType);
                 $nextPageToken = Arr::get($videoLists, 'nextPageToken');
+                $pageFailed = false;
                 while($currPage < $pages && !empty($nextPageToken)) {
                     $curTotal = min($total-(50*$currPage), 50);
                     $currYtFeedApiUrl = $youtubeFeedApiUrl . 'maxResults=' . $curTotal . '&pageToken=' . $nextPageToken . '&';
                     $feeds = $this->sendApiRequest($currYtFeedApiUrl, $feedType);
+                    if (isset($feeds['error_message'])) {
+                        $pageFailed = true;
+                        break;
+                    }
                     $nextPageToken = Arr::get($feeds, 'nextPageToken');
                     $videoLists['items'] = array_merge(Arr::get($videoLists, 'items', []), Arr::get($feeds, 'items', []));
                     $currPage++;
                 }
 
                 $videoLists = $this->sanitizeFeedItems($videoLists);
+
+                // A refresh that fails on any page re-saves the last good videos, so the next attempt waits a full period.
+                if ($pageFailed || (isset($videoLists['error_message']) && empty($videoLists['items']))) {
+                    $previousVideoLists = $this->cacheHandler->getFeedCache($feedCacheName);
+                    if (!empty($previousVideoLists['items'])) {
+                        $videoLists = $previousVideoLists;
+                    }
+                }
 
                 $this->cacheHandler->createCache($feedCacheName, $videoLists);
             }

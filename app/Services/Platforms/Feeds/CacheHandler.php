@@ -111,6 +111,18 @@ class CacheHandler
 		return false;
 	}
 
+	public function hasCacheExpired($transientName)
+	{
+		$cache = Cache::where('platform', $this->platform)->where('name', $transientName)->first();
+
+		return !$cache || $this->isPastExpiration($cache);
+	}
+
+	public function deleteCache($transientName)
+	{
+		Cache::where('platform', $this->platform)->where('name', $transientName)->delete();
+	}
+
 	public function getExpiredCaches()
 	{
 		$caches = Cache::where('platform', $this->platform)->get();
@@ -122,7 +134,7 @@ class CacheHandler
 		$expired = [];
 
 		foreach ($caches as $cache) {
-			if (new DateTime($cache->expiration) < new DateTime(current_time('mysql'))) {
+			if ($this->isPastExpiration($cache)) {
 				$value = 'utf8' === $this->checkCharset() || 'utf8mb4' === $this->checkCharset() ? json_decode($cache->value, true) : Helper::safeUnserialize($cache->value);
 
 				if ($value) {
@@ -132,6 +144,11 @@ class CacheHandler
 		}
 
 		return $expired;
+	}
+
+	private function isPastExpiration($cache)
+	{
+		return new DateTime($cache->expiration) < new DateTime(current_time('mysql'));
 	}
 
 	public function getExpiredCacheByName($name)

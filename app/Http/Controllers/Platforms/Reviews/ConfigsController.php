@@ -7,6 +7,7 @@ use WPSocialReviews\App\Services\Platforms\PlatformData;
 use WPSocialReviews\Framework\Foundation\Application;
 use WPSocialReviews\Framework\Http\Request\Request;
 use WPSocialReviews\App\Http\Controllers\Controller;
+use WPSocialReviews\App\Services\Helper as GlobalHelper;
 use WPSocialReviews\App\Services\Platforms\Feeds\CacheHandler;
 use WPSocialReviews\App\Services\Platforms\ReviewImageOptimizationHandler;
 use WPSocialReviews\App\Services\Platforms\Reviews\Helper as ReviewsHelper;
@@ -210,12 +211,27 @@ class ConfigsController extends Controller
     {
         $platform           = sanitize_text_field($request->get('platform', ''));
         $sourceId           = sanitize_text_field($request->get('sourceId', ''));
+
+        // Both values name options and an upload folder below. A review platform is listed or has
+        // this hook (Fluent Cart and WooCommerce have none); feeds and testimonials are neither.
+        if (
+            !GlobalHelper::isPlainSlug($platform)
+            || !(in_array($platform, (new \WPSocialReviews\App\Services\Platforms\PlatformManager())->reviewsPlatforms(), true)
+                || has_action('wpsocialreviews/clear_reviews_verification_configs_' . $platform))
+            || GlobalHelper::hasDotSegment($sourceId)
+        ) {
+            return $this->sendError([
+                'message' => __('Invalid platform or source.', 'wp-social-reviews')
+            ], 422);
+        }
+
         $settings_option_name = 'wpsr_reviews_' . $platform . '_settings';
         $business_info_option_name = 'wpsr_reviews_' . $platform . '_business_info';
         $settings           = get_option($settings_option_name, []);
         $businessInfo       = get_option($business_info_option_name, []);
         $settings           = is_array($settings) ? $settings : [];
         $businessInfo       = is_array($businessInfo) ? $businessInfo : [];
+        $isConfigured       = $sourceId !== '' && (isset($settings[$sourceId]) || isset($businessInfo[$sourceId]));
 
         do_action('wpsocialreviews/clear_reviews_verification_configs_' . $platform, $sourceId);
 
@@ -228,6 +244,9 @@ class ConfigsController extends Controller
 
 	    (new CacheHandler($platform))->clearCacheByName($business_info_option_name.'_' . $sourceId);
         (new PlatformData($platform))->deleteLastUsedTime($sourceId);
+
+        // FluentCart reviews come only from our forms and can't be re-fetched, so disconnect keeps them for a reconnect.
+        $keepReviews = $platform === 'fluent-cart';
 
         if((is_array($settings) && count($settings) === 0) || (is_array($businessInfo) && count($businessInfo) === 0) || $sourceId === 'clear-locations') {
             delete_option($settings_option_name);
@@ -243,7 +262,7 @@ class ConfigsController extends Controller
                 delete_option('wpsr_reviews_facebook_pages_list');
             }
 
-            if($sourceId === 'clear-locations'){
+            if ($sourceId === 'clear-locations' && !$keepReviews) {
                 Review::where('platform_name', $platform)
                     ->delete();
             }
@@ -251,9 +270,8 @@ class ConfigsController extends Controller
 
         if ($sourceId === 'clear-locations') {
             (new ReviewImageOptimizationHandler([$platform]))->deleteBusinessMediaByUserName($platform, $sourceId);
-        } elseif ($platform !== 'fluent-cart') {
-            // FluentCart reviews come only from our forms and can't be re-fetched, so disconnect keeps them for a reconnect.
-            ReviewsHelper::deleteBusinessReviews($platform, $sourceId);
+        } elseif (!$keepReviews) {
+            ReviewsHelper::deleteBusinessReviews($platform, $sourceId, $isConfigured);
         }
 
         return [
